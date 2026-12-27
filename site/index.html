@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When does switching the play pay off?</title>
+<meta name="description" content="1,750 switches of play in 126 women's World Cup and Euro matches, and what followed them.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+<body>
+<main>
+<h1>When does switching the play pay off?</h1>
+
+<p class="lead">A switch is a pass that crosses at least half the width of the pitch. When one reached the wing, the ball was in the box within 15 seconds 19% of the time. After the same team’s usual passes to the same area it was 12%.</p>
+<p>Past the halfway line, an area we chose after a first look, it was 27% against 18%. In a team’s own half there was no clear gap. The usual pass is short, though. Against a team’s other long passes there is no clear gap.</p>
+
+<div class="pair">
+<figure><img src="final-pass.svg" width="620" height="410" alt="Abelleira, right of centre just inside England’s half, passes diagonally to the left wing. Seven England players are near the ball or in the middle."><figcaption>World Cup final 2023, 28:22. Teresa Abelleira switches the play to Spain’s left.</figcaption></figure>
+<figure><img src="final-arrival.svg" width="620" height="410" alt="Caldentey receives on the left wing. One England player is close, the others are in the middle."><figcaption>2.6 seconds later Mariona Caldentey has it. Five seconds after that, Olga Carmona scores the only goal.</figcaption></figure>
+</div>
+<p class="quiet">Filled circles: Spain, attacking to the right. Open squares: England. Grey: off camera, so no data.</p>
+
+<h2>Better than what?</h2>
+<p>How often the ball was in the box within 15 seconds. If an interval includes zero, there may be no difference.</p>
+<table class="numbers">
+<thead><tr><th scope="col">Compared with the team’s</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Points apart<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
+<tbody>
+<tr><th scope="row">Reached the wing: usual passes</th><td>19%</td><td>12%</td><td>+6.5<span>+3.2 to +9.7</span></td><td>755</td></tr>
+<tr><th scope="row">Reached the wing: long passes&nbsp;*</th><td>19%</td><td>15%</td><td>+4.0<span>−0.1 to +8.2</span></td><td>620</td></tr>
+<tr><th scope="row">All attempts: usual passes</th><td>16%</td><td>12%</td><td>+4.3<span>+2.3 to +6.2</span></td><td>1,693</td></tr>
+<tr><th scope="row">All attempts: long passes&nbsp;*</th><td>16%</td><td>14%</td><td>+1.6<span>−0.9 to +4.0</span></td><td>1,464</td></tr>
+</tbody>
+</table>
+<p class="quiet">* 25 yards or more. Added later, because the usual pass to the wing is short.</p>
+<p>Within the same match, so against the same opponent, the gap over usual passes holds: +6.0 (+2.6 to +9.4). The gap over long passes does not: −0.8 (−5.6 to +4.0). That check was added last and covers fewer switches, 338 of them.</p>
+<p>From the same spots, 68% of switches were completed, against 76% of usual passes. Where there were long passes to compare, it was 70% against 62%.</p>
+<p>Shots show less. Switches that reached the wing were followed by a shot 11% of the time, usual passes 8%: +3.3 points (+0.7 to +6.0). Counting failed passes it was +0.8 (−0.8 to +2.5), and against long passes −1.7 (−3.8 to +0.3).</p>
+<p>The opponent was in the box within 15 seconds 1% of the time, after a switch or a usual pass.</p>
+
+<h2>Where the ball arrives</h2>
+<table class="numbers">
+<thead><tr><th scope="col">Against usual passes</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Points apart<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
+<tbody>
+<tr><th scope="row">Own half</th><td>5%</td><td>4%</td><td>+1.4<span>−1.2 to +3.9</span></td><td>293</td></tr>
+<tr><th scope="row">First 20 yards past halfway</th><td>14%</td><td>8%</td><td>+6.5<span>+0.8 to +12.2</span></td><td>176</td></tr>
+<tr><th scope="row">Final third</th><td>35%</td><td>24%</td><td>+11.7<span>+4.8 to +18.6</span></td><td>286</td></tr>
+</tbody>
+</table>
+<p>The gap past halfway is +8.3 points larger than in a team’s own half (+2.7 to +13.9). Against long passes past halfway it is 27% to 21%, which is not a clear gap either: +6.2 (−0.1 to +12.5).</p>
+<p>The gap did not clearly differ by pressure on the passer, age of the attack, time in the air or yards gained.</p>
+
+<h2 id="teams">Look at a team</h2>
+<p><label for="team">Team, with its number of switches</label><br>
+<select id="team" disabled><option value="">Choose a team</option></select></p>
+<noscript><p>This part needs JavaScript.</p></noscript>
+<div id="browse" hidden>
+<p id="summary"></p>
+<p id="status" class="quiet" role="status" tabindex="-1"></p>
+<div id="map"></div>
+<p class="quiet">Where each switch ended, attacking <span id="way">to the right</span>. <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><circle class="box" cx="1.5" cy="1.5" r="1.2"/></svg> in the box within 15 seconds, <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><circle class="none" cx="1.5" cy="1.5" r="1"/></svg> not in the box, <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><path class="failed" d="M.7 .7l1.6 1.6m0 -1.6l-1.6 1.6"/></svg> not completed.</p>
+<div id="moment"></div>
+<div id="list"></div>
+</div>
+
+<h2>How it was done</h2>
+<p>We found 1,750 switches in open play, 1,185 of them completed, in 126 matches at the 2023 Women’s World Cup and the last two Euros. Half the width is 40 yards, which is also how StatsBomb tags a switch. A wing is the outer fifth of the width. The ball is in the box when a completed pass or a carry ends there in the same possession.</p>
+<p>Each switch that reached a wing is compared with the same team’s other passes to a wing within five yards as far up the pitch, with the same score state (ahead, level, behind), kind of attack and age of attack. 29 had no such pass and are left out. All attempts are compared from where they started. For the intervals we left out one match at a time and measured how much the answer moved.</p>
+<p>The <a href="https://github.com/denizdurbin/switch-of-play/blob/main/RULES.md">rules</a> were written after a first look at the data and before these checks. They list what would have ended the claim, and every later change.</p>
+<details>
+<summary>The first row again, in other ways</summary>
+<table class="numbers">
+<thead><tr><th scope="col">Variation</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Points apart<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
+<tbody>
+<tr><th scope="row">A switch crosses 3 of 5 sections</th><td>20%</td><td>13%</td><td>+7.1<span>+4.3 to +9.9</span></td><td>812</td></tr>
+<tr><th scope="row">Within 10 seconds</th><td>15%</td><td>9%</td><td>+5.7<span>+2.5 to +8.9</span></td><td>755</td></tr>
+<tr><th scope="row">Within 20 seconds</th><td>20%</td><td>15%</td><td>+5.8<span>+2.6 to +9.0</span></td><td>755</td></tr>
+<tr><th scope="row">Without England, France, Netherlands, Spain</th><td>15%</td><td>11%</td><td>+4.4<span>+0.6 to +8.1</span></td><td>425</td></tr>
+<tr><th scope="row">Without Euro 2022</th><td>18%</td><td>12%</td><td>+5.8<span>+1.9 to +9.6</span></td><td>551</td></tr>
+<tr><th scope="row">Without Euro 2025</th><td>16%</td><td>10%</td><td>+5.9<span>+2.2 to +9.7</span></td><td>558</td></tr>
+<tr><th scope="row">Without World Cup 2023</th><td>22%</td><td>15%</td><td>+7.5<span>+2.6 to +12.5</span></td><td>384</td></tr>
+<tr><th scope="row">Against passes of 20 yards or longer</th><td>18%</td><td>14%</td><td>+4.8<span>+1.2 to +8.4</span></td><td>673</td></tr>
+<tr><th scope="row">Against passes of 30 yards or longer</th><td>19%</td><td>15%</td><td>+3.6<span>−0.8 to +8.0</span></td><td>563</td></tr>
+<tr><th scope="row">Against passes of 40 yards or longer</th><td>20%</td><td>17%</td><td>+2.4<span>−4.7 to +9.6</span></td><td>366</td></tr>
+<tr><th scope="row">Only passes in the same match</th><td>18%</td><td>12%</td><td>+6.0<span>+2.6 to +9.4</span></td><td>634</td></tr>
+<tr><th scope="row">Only passes of 25 yards or longer in the same match</th><td>17%</td><td>17%</td><td>−0.8<span>−5.6 to +4.0</span></td><td>338</td></tr>
+</tbody>
+</table>
+</details>
+
+<h2>What this cannot say</h2>
+<ul>
+<li>That the switch caused it. An open far side may explain both the pass and what followed, and the data has only the players on camera.</li>
+<li>Anything about club football.</li>
+<li>Which team is best at it. Most have too few switches to compare.</li>
+</ul>
+
+<footer>
+<p><a href="https://statsbomb.com"><img class="logo" src="statsbomb.png" alt="StatsBomb"></a></p>
+<p>Positions load from <a href="https://github.com/statsbomb/open-data">StatsBomb’s open data</a>. Only the two drawings of the final are stored here. By Deniz Durbin. <a href="https://github.com/denizdurbin/switch-of-play">Code, rules and design decisions</a>.</p>
+</footer>
+</main>
