@@ -1,11 +1,11 @@
 # When does switching the play pay off?
 
 #### Introduction
-A switch of play moves the ball to the far side before the defence can follow. Coaches ask for it, but it is a long pass that often fails. This looks at 1,750 switches in 126 matches from the 2023 Women's World Cup and the 2022 and 2025 Women's Euros. A switch is an open play pass that travels at least half the width of the pitch.
+A switch of play moves the ball from one side of the pitch to the other. Coaches ask for it, but it is a long pass that often fails. This looks at 1,750 switches in 126 matches from the 2023 Women's World Cup and the 2022 and 2025 Women's Euros. A switch is an open play pass that crosses at least half the width of the pitch.
 
-The measure is how often the ball was in the opponent's box within 15 seconds. For switches that reached the wing past the halfway line it was 27%, against 18% for the same team's usual passes to the same area. In a team's own half the gap could be zero.
+The measure is how often the ball was in the opponent's box within 15 seconds. When a switch reached the wing it was 19%, against 12% for the same team's usual passes to the same area. Past the halfway line, an area chosen after a first look, it was 27% against 18%.
 
-The usual pass to the wing is short, so switches were also compared with the team's other long passes. Over the whole pitch that gap was smaller, 19% to 15%, and could be zero. Switches were completed more often than other long passes, 70% to 62%, but were not followed by more shots. None of this shows that the switch is the cause.
+The usual pass to the wing is short. Against a team's other long passes the gap is smaller, 19% to 15%, and borderline: the interval just includes zero. Counting failed passes, no difference in shots is clear. None of this shows that the switch is the cause.
 
 #### Use cases
 - **Preparing for an opponent:** see every switch by a team on one pitch, from where to where, and what followed.
@@ -16,6 +16,8 @@ The usual pass to the wing is short, so switches were also compared with the tea
 Analysts and coaches of women's teams, and anyone who wants to check a common piece of coaching advice.
 
 ## Run it
+
+Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
 ```
 uv run python -m switch.build     # downloads about 400 MB once, then writes site/
@@ -29,8 +31,8 @@ python -m http.server -d site     # open http://localhost:8000
 
 ## How it was made
 
-The question is Deniz Durbin's. The code and text were written by AI agents (Claude), and decisions with real alternatives were voted on by AI reviewers. DECISIONS.md says which.
+The question is Deniz Durbin's. The code and text were written by AI agents (Claude), and decisions with real alternatives were voted on by AI reviewers. DECISIONS.md says which. The commit history shows the order.
 
 ## Data
 
-[StatsBomb open data](https://github.com/statsbomb/open-data), under their Public Data User Agreement. None of it is stored here except in one published drawing. The page loads the positions from StatsBomb.
+[StatsBomb open data](https://github.com/statsbomb/open-data), under their Public Data User Agreement. None of it is stored here except in the two drawings of the 2023 final. The page loads the positions from StatsBomb.

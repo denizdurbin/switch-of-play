@@ -1,13 +1,12 @@
-"""The checks in RULES.md. Every interval comes from resampling whole matches."""
+"""The checks in RULES.md. Every interval comes from leaving out one match at a time."""
 
 from collections import defaultdict
 
 import numpy as np
 
-from .passes import in_box, length, on_wing
+from .passes import length, on_wing
 
 NEAR = 5  # yards
-RESAMPLES = 1000
 
 
 def age_band(seconds: float) -> int:
@@ -24,7 +23,7 @@ def crosses_sections(row: dict) -> bool:
 
 def arrivals(rows: list[dict]) -> list[dict]:
     """Completed passes that reach a wing."""
-    return [row for row in rows if row["completed"] and on_wing(row["end_y"]) and not in_box((row["end_x"], row["end_y"]))]
+    return [row for row in rows if row["completed"] and on_wing(row["end_y"])]
 
 
 def same_place(row: dict) -> tuple:
@@ -63,32 +62,49 @@ def pairs(rows: list[dict], is_switch, group, spot) -> tuple[np.ndarray, np.ndar
     return np.array(left), np.array(right), alone
 
 
-def difference(rows, left, right, happened, seed: int = 0) -> dict:
-    """Switches against their comparison passes: both rates, the gap, and its 95% interval."""
+def leave_one_out(estimate, matches: int) -> tuple[float, float]:
+    """95% interval for estimate(kept), where kept marks the matches that count. This is the jackknife:
+    how much the answer moves when each match in turn is left out says how sure it is."""
+    if matches < 2:
+        return np.nan, np.nan
+    without = np.array([estimate(np.arange(matches) != match) for match in range(matches)])
+    error = np.sqrt((matches - 1) / matches * ((without - without.mean()) ** 2).sum())
+    reach = (1.96 + 2.4 / (matches - 1)) * error  # close to Student's t for this many matches
+    middle = estimate(np.ones(matches, bool))
+    return middle - reach, middle + reach
+
+
+def rates(rows, left, right, happened):
+    """How often it happened after switches, and after their comparison passes, as a function of the kept matches.
+
+    Each switch counts once. Its comparison is the average of its own passes, however many there are.
+    """
     outcome = np.array([happened(row) for row in rows], float)
     names = sorted({row["match"] for row in rows})
     match = np.searchsorted(names, [row["match"] for row in rows])
     switches, position = np.unique(left, return_inverse=True)
 
-    def gap(weight):
-        theirs = weight[match[right]]
-        total = np.bincount(position, theirs, len(switches))
-        known = total > 0
-        usual = np.bincount(position, theirs * outcome[right], len(switches))[known] / total[known]
-        mine = weight[match[switches]][known]
-        if mine.sum() == 0:
-            return np.nan, np.nan
-        return (mine * outcome[switches][known]).sum() / mine.sum(), (mine * usual).sum() / mine.sum()
+    def both(kept) -> tuple[float, float]:
+        passes = kept[match[right]]
+        number = np.bincount(position, passes, len(switches))
+        total = np.bincount(position, passes * outcome[right], len(switches))
+        used = kept[match[switches]] & (number > 0)
+        return outcome[switches][used].mean(), (total[used] / number[used]).mean()
 
-    generator = np.random.default_rng(seed)
-    rate, usual = gap(np.ones(len(names)))
-    draws = []
-    for _ in range(RESAMPLES):
-        weight = np.bincount(generator.integers(0, len(names), len(names)), minlength=len(names)).astype(float)
-        a, b = gap(weight)
-        draws.append(a - b)
-    low, high = np.nanpercentile(draws, [2.5, 97.5])
-    return {"n": len(switches), "switch": rate, "other": usual, "gap": rate - usual, "low": low, "high": high}
+    return both, len(names), len(switches)
+
+
+def difference(rows, left, right, happened) -> dict:
+    """Switches against their comparison passes: both rates, the gap, and its 95% interval."""
+    both, matches, number = rates(rows, left, right, happened)
+    switch, other = both(np.ones(matches, bool))
+
+    def gap(kept) -> float:
+        a, b = both(kept)
+        return a - b
+
+    low, high = leave_one_out(gap, matches)
+    return {"n": number, "switch": switch, "other": other, "gap": switch - other, "low": low, "high": high}
 
 
 def within(name: str, seconds: float = 15):
@@ -115,9 +131,9 @@ def check_long(rows) -> dict[str, dict]:
     }
 
 
-def check_split(rows, groups: dict) -> dict:
+def check_split(rows, groups: dict, against=lambda row: True) -> dict:
     """Check 1 for part of the switches at a time. Each group is a test on the switch."""
-    kept = arrivals(rows)
+    kept = [row for row in arrivals(rows) if is_half_width(row) or against(row)]
     left, right, _ = pairs(kept, is_half_width, same_place, lambda row: (row["end_x"], 0))
     found = {}
     for name, belongs in groups.items():
@@ -128,6 +144,22 @@ def check_split(rows, groups: dict) -> dict:
     return found
 
 
+def check_halves(rows) -> dict:
+    """Is the gap past halfway larger than the gap in a team's own half?"""
+    kept = arrivals(rows)
+    left, right, _ = pairs(kept, is_half_width, same_place, lambda row: (row["end_x"], 0))
+    past = np.array([kept[number]["end_x"] >= 60 for number in left])
+    there, matches, _ = rates(kept, left[past], right[past], within("box"))
+    here, _, _ = rates(kept, left[~past], right[~past], within("box"))
+
+    def larger(which) -> float:
+        (a, b), (c, d) = there(which), here(which)
+        return (a - b) - (c - d)
+
+    low, high = leave_one_out(larger, matches)
+    return {"gap": larger(np.ones(matches, bool)), "low": low, "high": high}
+
+
 def check_attempts(rows, against=lambda row: True) -> dict:
     """Check 2."""
     rows = [row for row in rows if is_half_width(row) or against(row)]
@@ -136,7 +168,6 @@ def check_attempts(rows, against=lambda row: True) -> dict:
     found = {name: difference(rows, left, right, within(name)) for name in names}
     found["completed"] = difference(rows, left, right, lambda row: row["completed"])
     found["net_box"] = difference(rows, left, right, lambda row: (row["box"] <= 15) * 1.0 - (row["their_box"] <= 15))
-    found["net_shot"] = difference(rows, left, right, lambda row: (row["shot"] <= 15) * 1.0 - (row["their_shot"] <= 15))
     return {**found, "alone": alone}
 
 

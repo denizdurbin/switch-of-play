@@ -34,3 +34,20 @@ Newest last. "Council" means independent AI reviewers with different roles, alwa
 | 23 | Two matches load at a time, with 60 seconds each | robustness critic | Four at a time with 20 seconds: on a slow phone nothing loaded |
 | 24 | The page says the usual pass is short, and gives the completion rate of other long passes | council condition | Leaving it to RULES.md |
 | 25 | "The camera rarely shows the far side" is cut | statistics critic | It was true in the first look, but no code in the repository shows it |
+
+## Round 2, after an editor, a coach on a phone, and a cup judge
+
+| # | Decision | Vote | Rejected, and why |
+|---|---|---|---|
+| 26 | Intervals leave out one match at a time (jackknife) | 3 of 3 | The planned resampling: off centre with few comparison passes. The basic bootstrap: centred, but it made both borderline results look certain, and we had seen them. All three are in RULES.md |
+| 27 | "Borderline: the interval just includes zero" | 3 of 3 | "Could be zero" undersells +4.0. "Probably smaller" was not tested |
+| 28 | The first paragraph gives the comparison fixed in advance. Past halfway comes second and says it was chosen after a first look. **This replaces 17** | 3 of 3 | Leading with 27% against 18%: a number chosen after seeing the data. The coach took it as "switch more past halfway" |
+| 29 | A switch is defined in the first sentence | editor, coach | Defining it at the bottom |
+| 30 | A failed switch has one drawing, the pass | coach | A second one: in 48 of 51 cases checked, StatsBomb's next frame was turned around, with the teams swapped |
+| 31 | A tap opens the nearest dot, and a whole row can be tapped | coach | Small targets: a tap 8 pixels off opened the wrong switch in 22% of cases |
+| 32 | A shared link opens at the moment | coach | Opening at the top, or taking the focus away from someone who has started reading |
+| 33 | Match headings say the tournament and stage | coach | Only the score: the final was hard to find |
+| 34 | One semi-final has no positions, and the page says the file is damaged | coach | A "Try again" button that can never work |
+| 35 | No "copy link" button | own call | The coach asked for one. The address bar already has the link, and the button would need its own message |
+| 36 | About a fifth of the words went | editor | Keeping every caveat twice |
+| 37 | Tests are checked by breaking the code on purpose. 25 faults, all noticed | cup judge | Counting tests: 15 passed while 14 faults went unseen |

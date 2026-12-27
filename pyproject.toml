@@ -17,3 +17,4 @@ packages = ["src/switch"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = ["ignore:Mean of empty slice", "ignore:invalid value"]  # made-up data with one switch

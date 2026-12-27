@@ -41,13 +41,11 @@ export function arrow(from, until, name, to) {
   return `<path class="${name}" d="${d}"/>`
 }
 
-// Where a switch ended, with a larger clear circle around it to click on
-export function mark(spot, followed, to, id) {
+// Where a switch ended
+export function mark(spot, followed, to) {
   const [x, y] = to(spot).map(round)
-  const sign = followed === 'failed'
-    ? `<path class="failed" d="M${round(x - 0.8)} ${round(y - 0.8)}l1.6 1.6m0 -1.6l-1.6 1.6"/>`
-    : `<circle class="${followed}" cx="${x}" cy="${y}" r="${followed === 'box' ? 1.2 : 1}"/>`
-  return `<g class="mark" data-id="${id}">${sign}<circle class="hit" cx="${x}" cy="${y}" r="2.2"/></g>`
+  if (followed === 'failed') return `<path class="failed" d="M${round(x - 0.8)} ${round(y - 0.8)}l1.6 1.6m0 -1.6l-1.6 1.6"/>`
+  return `<circle class="${followed}" cx="${x}" cy="${y}" r="${followed === 'box' ? 1.2 : 1}"/>`
 }
 
 // A name goes on the side of its player where it covers the fewest others.

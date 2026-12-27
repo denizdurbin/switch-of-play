@@ -9,7 +9,8 @@ const [picker, status, map, view, list] = ['team', 'status', 'map', 'moment', 'l
 const narrow = matchMedia('(max-width: 640px)')
 
 let source, matches, teams
-let team = '', chosen = '', loading = new AbortController()
+let team = '', chosen = '', arriving = false, loading = new AbortController()
+let failed = [] // matches that did not load
 let found = new Map() // event id -> what the list and the drawings need from StatsBomb
 
 const pause = (time) => new Promise((done) => setTimeout(done, time))
@@ -35,6 +36,7 @@ function element(tag, text = '', attributes = {}) {
 
 const day = (date) => new Date(`${date}T12:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 const title = ({ home, score, away }) => `${home} ${score.join('–')} ${away}`
+const surname = (name = '') => name.split(' ').slice(1).join(' ') || name
 const count = (number, noun) => `${number} ${noun}${number === 1 ? '' : 'es'}`
 const all = (name = team) => Object.values(teams[name]).flat()
 const address = (id) => `?${new URLSearchParams(id ? { team, switch: id } : { team })}`
@@ -43,20 +45,22 @@ function describe() {
   const every = all()
   const arrived = every.filter(([, followed]) => followed !== 'failed')
   const box = arrived.filter(([, followed]) => followed === 'box').length
-  const few = every.length < 30 ? ' Too few to read a pattern into.' : ''
+  const few = every.length < 30 ? ' Too few to show a pattern.' : ''
   $('summary').textContent = `${count(every.length, 'switch')} in ${count(Object.keys(teams[team]).length, 'match')}. ` +
     `${arrived.length} arrived. After ${box} of those the ball was in the box within 15 seconds.${few}`
 }
+
+const direction = () => (narrow.matches ? 'up the page' : 'to the right')
 
 function drawMap() {
   const upright = narrow.matches
   const to = place(upright)
   const drawn = all().filter(([id]) => found.has(id))
   drawn.sort(([, a], [, b]) => (a === 'box') - (b === 'box'))
-  const marks = drawn.map(([id, followed]) => mark(found.get(id).until, followed, to, id))
+  const marks = drawn.map(([id, followed]) => mark(found.get(id).until, followed, to))
   const open = drawn.find(([id]) => id === chosen)
   if (open) marks.push(arrow(found.get(chosen).from, found.get(chosen).until, open[1] === 'box' ? 'way box' : 'way', to))
-  const way = upright ? 'up' : 'to the right'
+  const way = direction()
   $('way').textContent = way
   map.innerHTML = pitch(marks.join(''), { upright, label: `Where the switches by ${team} ended, attacking ${way}. The list below has them all.` })
 }
@@ -67,8 +71,7 @@ function outline() {
       const box = events.filter(([, followed]) => followed === 'box').length
       const section = element('details', '', { id: `match-${id}` })
       section.append(
-        element('summary', `${title(matches[id])}: ${count(events.length, 'switch')}, ${box} into the box`),
-        element('p', `${matches[id].tournament}, ${matches[id].stage}, ${day(matches[id].date)}.`),
+        element('summary', `${matches[id].tournament}, ${matches[id].stage}: ${title(matches[id])}. ${count(events.length, 'switch')}, ${box} into the box`),
         element('div', events.length ? 'Loading' : 'No switches in open play.'),
       )
       return section
@@ -125,7 +128,7 @@ async function load(waiting) {
   loading = new AbortController()
   const { signal } = loading
   const total = Object.keys(teams[team]).length
-  const failed = []
+  failed = []
   let left = waiting.length
   const report = () => {
     if (signal.aborted) return
@@ -133,7 +136,7 @@ async function load(waiting) {
     const loaded = `${total - left - failed.length} of ${total} matches loaded from StatsBomb.`
     status.replaceChildren(left ? loaded + lost : lost && `This map is incomplete. ${loaded}${lost}`)
     if (!left && lost) {
-      const again = () => (status.focus(), load(failed))
+      const again = () => (status.focus(), load([...failed]))
       status.append(element('button', 'Try again', { type: 'button', onclick: again }))
     }
   }
@@ -173,14 +176,15 @@ async function show(moveThere = false) {
   const match = home(chosen)
   if (!match) return say(`This link points to a switch that is not one of ${team}’s.`)
   const event = found.get(chosen)
-  if (!event) return say(status.querySelector('button') ? 'The match with this switch did not load.' : 'Loading this switch.')
+  if (!event) return say(failed.includes(match) ? 'The match with this switch did not load.' : 'Loading this switch.')
 
   const { signal } = loading
   const id = chosen
   const [, followed, shot] = all().find(([other]) => other === id)
   const opponent = matches[match].home === team ? matches[match].away : matches[match].home
   const heading = element('h3', `${event.passer}${event.receiver ? ` to ${event.receiver}` : ''}, ${event.clock}`, { tabIndex: -1 })
-  const facts = element('p', `${title(matches[match])}, ${day(matches[match].date)}. In the next 15 seconds: ${FOLLOWED[followed]}${shot ? ', with a shot' : ''}.`)
+  const next = followed === 'failed' ? 'The switch was not completed.' : `In the next 15 seconds: ${FOLLOWED[followed]}${shot ? ', with a shot' : ''}.`
+  const facts = element('p', `${title(matches[match])}, ${day(matches[match].date)}. ${next}`)
   const back = element('a', 'Back to its place in the list', { href: `#match-${match}` })
   back.onclick = (click) => {
     click.preventDefault()
@@ -189,26 +193,25 @@ async function show(moveThere = false) {
   const pictures = element('div', 'Loading the players’ positions, about 1 MB.', { className: 'pair' })
   view.replaceChildren(heading, facts, pictures, element('p', back))
   $(`match-${match}`).open = true
-  if (moveThere) {
-    heading.focus({ preventScroll: true })
-    view.scrollIntoView({ block: 'nearest' })
-  }
+  if (moveThere) heading.focus({ preventScroll: true })
+  if (moveThere || arriving) view.scrollIntoView({ block: arriving ? 'start' : 'nearest' })
+  arriving = false
 
   let frames
   try {
     frames = new Map((await read(`three-sixty/${match}.json`, signal)).map((frame) => [frame.event_uuid, frame]))
-  } catch {
+  } catch (error) {
     if (signal.aborted || id !== chosen) return
+    if (error instanceof SyntaxError) return pictures.replaceChildren('StatsBomb’s file of positions for this match is damaged.')
     const again = element('button', 'Try again', { type: 'button', onclick: () => show() })
     return pictures.replaceChildren('The players’ positions did not load. ', again)
   }
   if (id !== chosen) return
-  const after = `${event.seconds.toFixed(1)} seconds later`
-  const ended = followed === 'failed' ? `Where it ended, ${after}` : `The arrival, ${after}`
-  const drawings = [
-    ['The pass', frames.get(id), { from: event.from, until: event.until, box: followed === 'box', who: event.passer }],
-    [ended, frames.get(event.receipt), { who: event.receiver }],
-  ]
+  const drawings = [['The pass', frames.get(id), { from: event.from, until: event.until, box: followed === 'box', who: surname(event.passer) }]]
+  // After a failed pass StatsBomb's next frame is often drawn from the opponent's side, so it is left out.
+  if (followed !== 'failed') {
+    drawings.push([`The arrival, ${event.seconds.toFixed(1)} seconds later`, frames.get(event.receipt), { who: surname(event.receiver) }])
+  }
   pictures.replaceChildren(
     ...drawings.map(([caption, frame, options]) => {
       const figure = element('figure')
@@ -217,7 +220,7 @@ async function show(moveThere = false) {
       return figure
     }),
   )
-  facts.append(` Filled circles are ${team}, open squares ${opponent}. Grey is out of the camera’s view.`)
+  facts.append(` Filled circles are ${team}, open squares ${opponent}. ${team} attack ${direction()}. Grey is off camera.`)
 }
 
 function follow(moveThere = false) {
@@ -244,12 +247,28 @@ function go(where) {
 }
 
 picker.addEventListener('change', () => go(picker.value && `?${new URLSearchParams({ team: picker.value })}`))
-document.addEventListener('click', (event) => {
-  const open = event.target.closest('#list a[data-id], .mark')
+
+list.addEventListener('click', (event) => {
+  const open = event.target.closest('tr')?.querySelector('a')
   if (!open || event.metaKey || event.ctrlKey || event.shiftKey) return
   event.preventDefault()
   go(address(open.dataset.id))
 })
+
+// The dots are small and close together, so a tap opens the nearest one.
+map.addEventListener('click', (event) => {
+  const drawing = map.firstChild
+  const tap = new DOMPoint(event.clientX, event.clientY).matrixTransform(drawing.getScreenCTM().inverse())
+  const to = place(narrow.matches)
+  let [nearest, least] = ['', 5]
+  for (const [id, { until }] of found) {
+    const [x, y] = to(until)
+    const away = Math.hypot(x - tap.x, y - tap.y)
+    if (away < least) [nearest, least] = [id, away]
+  }
+  if (nearest) go(address(nearest))
+})
+
 addEventListener('popstate', () => follow())
 narrow.addEventListener('change', () => team && follow())
 
@@ -261,7 +280,10 @@ try {
   for (const name of Object.keys(teams)) picker.append(element('option', `${name} (${all(name).length})`, { value: name }))
   picker.disabled = false
   follow()
-  if (team && !location.hash) $('teams').scrollIntoView() // a shared link is about the team or the moment
+  // A shared link is about a team or a moment, so go there, unless the reader has already started to scroll
+  if (team) $('teams').scrollIntoView()
+  arriving = Boolean(chosen)
+  for (const kind of ['wheel', 'touchmove', 'keydown']) addEventListener(kind, () => (arriving = false), { once: true })
 } catch {
   picker.after(element('p', 'The list of switches did not load. Reload the page to try again.'))
 }

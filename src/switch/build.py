@@ -14,6 +14,7 @@ from . import compare, passes, source
 
 ROOT = Path(__file__).parents[2]
 SITE = ROOT / "site" / "data"
+FINAL = 3906390  # the 2023 World Cup final, the example at the top of the page
 ZONES = {
     "Own half": lambda row: row["end_x"] < 60,
     "First 20 yards past halfway": lambda row: 60 <= row["end_x"] < 80,
@@ -79,19 +80,20 @@ def line(name: str, found: dict) -> str:
 def page(findings: dict) -> str:
     """page/index.html with every {name:how} replaced from the findings, so that no result is typed by hand."""
     comparisons = {
-        "Usual passes to the same area": findings["place"]["box"],
-        "Passes of 25 yards or more to the same area *": findings["long"]["25 yards or longer"]["box"],
-        "All attempts: usual passes from the same spot": findings["attempts"]["box"],
-        "All attempts: passes of 25 yards or more from the same spot *": findings["attempts_long"]["box"],
+        "Reached the wing: usual passes": findings["place"]["box"],
+        "Reached the wing: long passes *": findings["long"]["25 yards or longer"]["box"],
+        "All attempts: usual passes": findings["attempts"]["box"],
+        "All attempts: long passes *": findings["attempts_long"]["box"],
     }
-    variations = {**{f"Against passes of {name}": run for name, run in findings["long"].items()}, **findings["stability"]}
+    lengths = {f"Against passes of {name}": run for name, run in findings["long"].items() if "25" not in name}
+    variations = {**lengths, **findings["stability"]}
     known = {
         **findings,
         "comparison_rows": "\n".join(line(*item) for item in comparisons.items()),
         "zone_rows": "\n".join(line(name, zone["box"]) for name, zone in findings["zones"].items()),
         "variation_rows": "\n".join(line(name, run["box"]) for name, run in variations.items()),
         "past": findings["splits"]["Past halfway"],
-        "long25": findings["long"]["25 yards or longer"],
+        "past_long": findings["past_long"]["Past halfway"],
     }
 
     def look_up(match: re.Match) -> str:
@@ -120,11 +122,14 @@ def main() -> None:
         "attempts_long": compare.check_attempts(rows, compare.is_long),
         "zones": compare.check_split(rows, ZONES),
         "splits": compare.check_split(rows, SPLITS),
+        "past_long": compare.check_split(rows, {"Past halfway": SPLITS["Past halfway"]}, compare.is_long),
+        "halves": compare.check_halves(rows),
     }
     write("findings.json", rounded(findings), indent=1)
     write("matches.json", {match.pop("id"): match for match in matches})
     write("switches.json", {"commit": source.COMMIT, "teams": switches(rows)})
     (ROOT / "site" / "index.html").write_text(page(findings), encoding="utf-8")
+    source.read(f"three-sixty/{FINAL}.json")  # for tools/figure.mjs
     print(f"{len(rows)} passes, {len(tried)} switches")
 
 

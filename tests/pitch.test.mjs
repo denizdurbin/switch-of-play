@@ -18,6 +18,6 @@ test('names cannot break the drawing', () => {
 })
 
 test('a failed switch is a cross, never a circle like the others', () => {
-  assert.match(mark([50, 40], 'failed', place(false), 'abc'), /data-id="abc"><path class="failed"/)
-  assert.match(mark([50, 40], 'box', place(false), 'abc'), /<circle class="box"/)
+  assert.match(mark([50, 40], 'failed', place(false)), /^<path class="failed"/)
+  assert.match(mark([50, 40], 'box', place(false)), /^<circle class="box"/)
 })

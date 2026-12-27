@@ -41,8 +41,7 @@ svg, .pair img { display: block; width: 100%; height: auto }
 circle.box { fill: var(--switch); stroke: #fff; stroke-width: .25 }
 circle.none { fill: #fff; stroke: #767676; stroke-width: .35 }
 path.failed { fill: none; stroke: #767676; stroke-width: .3 }
-.hit { fill: transparent }
-.mark { cursor: pointer }
+#map svg, #list td { cursor: pointer }
 .ours { fill: var(--ink); stroke: #fff; stroke-width: .3 }
 .theirs { fill: #fff; stroke: var(--ink); stroke-width: .4 }
 svg text { fill: var(--ink); stroke: #fff; stroke-width: .9; paint-order: stroke; font: 3.2px "Helvetica Neue", Helvetica, Arial, sans-serif }
@@ -53,5 +52,7 @@ svg text { fill: var(--ink); stroke: #fff; stroke-width: .9; paint-order: stroke
   .pair { grid-template-columns: 1fr }
   table { font-size: .85rem }
   th, td { padding-right: .5rem }
+  td span { font-size: 1em }
+  #list td { padding-block: .6rem }
 }
 .logo { width: 12rem; height: auto }

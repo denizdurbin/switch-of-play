@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>When does switching the play pay off?</title>
-<meta name="description" content="Switches of play in {matches} women's World Cup and Euro matches, and what followed them.">
+<meta name="description" content="{switches} switches of play in {matches} women's World Cup and Euro matches, and what followed them.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -11,36 +11,37 @@
 <main>
 <h1>When does switching the play pay off?</h1>
 
-<p class="lead">Past the halfway line. There, a switch from one side to the other was followed by the ball in the box within 15 seconds {past.box.switch:%} of the time, against {past.box.other:%} for the same team’s usual passes to that area. Against its other long passes, over the whole pitch, the gap was smaller, {long25.box.switch:%} to {long25.box.other:%}, and could be zero.</p>
-<p>That is from {switches} switches in {matches} matches at the 2023 Women’s World Cup and the last two Euros.</p>
+<p class="lead">A switch is a pass that crosses at least half the width of the pitch. When one reached the wing, the ball was in the box within 15 seconds {place.box.switch:%} of the time. After the same team’s usual passes to the same area it was {place.box.other:%}.</p>
+<p>Past the halfway line, an area we chose after a first look, it was {past.box.switch:%} against {past.box.other:%}. In a team’s own half there was no clear gap. The usual pass is short, though. Against a team’s other long passes the gap is borderline: the interval just includes zero.</p>
 
 <div class="pair">
-<figure><img src="final-pass.svg" width="620" height="410" alt="Abelleira, right of centre just inside England’s half, passes diagonally to the left wing. Seven England players are near the ball or in the middle."><figcaption>World Cup final 2023, 28:22. Teresa Abelleira switches the play to Spain’s left. The ball travels 37 metres sideways.</figcaption></figure>
-<figure><img src="final-arrival.svg" width="620" height="410" alt="Caldentey receives on the left wing with the nearest England player six metres away."><figcaption>2.6 seconds later Mariona Caldentey has it. Five seconds after that, Olga Carmona scores the only goal of the final.</figcaption></figure>
+<figure><img src="final-pass.svg" width="620" height="410" alt="Abelleira, right of centre just inside England’s half, passes diagonally to the left wing. Seven England players are near the ball or in the middle."><figcaption>World Cup final 2023, 28:22. Teresa Abelleira switches the play to Spain’s left.</figcaption></figure>
+<figure><img src="final-arrival.svg" width="620" height="410" alt="Caldentey receives on the left wing. One England player is close, the others are in the middle."><figcaption>2.6 seconds later Mariona Caldentey has it. Five seconds after that, Olga Carmona scores the only goal.</figcaption></figure>
 </div>
-<p class="quiet">Filled circles are Spain, attacking to the right. Open squares are England. Grey is out of the camera’s view, and players there are not in the data.</p>
+<p class="quiet">Filled circles: Spain, attacking to the right. Open squares: England. Grey: off camera, so no data.</p>
 
 <h2>Better than what?</h2>
-<p>How often the ball was in the box within 15 seconds, after a switch and after the same team’s other passes. The first two rows are for passes that reached the wing.</p>
+<p>How often the ball was in the box within 15 seconds. If an interval includes zero, there may be no difference.</p>
 <table class="numbers">
-<thead><tr><th scope="col">Compared with</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Difference<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
+<thead><tr><th scope="col">Compared with the team’s</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Points apart<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
 <tbody>
 {comparison_rows}
 </tbody>
 </table>
-<p class="quiet">* Added after a reviewer pointed out that the usual pass to the wing is short. The other rows were fixed before the results were known.</p>
-<p>A switch clearly beats the usual pass. It does not clearly beat another long one. It does arrive more often: {attempts_long.completed.switch:%} of switches were completed, against {attempts_long.completed.other:%} of other long passes from the same spots.</p>
-<p>Shots tell less. Completed switches were followed by a shot {place.shot.switch:%} of the time and usual passes {place.shot.other:%}, a difference of {place.shot.gap:+} points ({place.shot.low:+} to {place.shot.high:+}). When failed passes count too, it is {attempts.shot.gap:+} ({attempts.shot.low:+} to {attempts.shot.high:+}), and against other long passes {attempts_long.shot.gap:+} ({attempts_long.shot.low:+} to {attempts_long.shot.high:+}), so fewer shots if anything. The opponent reached the box in the next 15 seconds about 1% of the time, after a switch or not.</p>
+<p class="quiet">* 25 yards or more. Added later, because the usual pass to the wing is short.</p>
+<p>From the same spots, {attempts.completed.switch:%} of switches were completed, against {attempts.completed.other:%} of usual passes and {attempts_long.completed.other:%} of long ones.</p>
+<p>Shots show less. Switches that reached the wing were followed by a shot {place.shot.switch:%} of the time, usual passes {place.shot.other:%}: {place.shot.gap:+} points ({place.shot.low:+} to {place.shot.high:+}). Counting failed passes it was {attempts.shot.gap:+} ({attempts.shot.low:+} to {attempts.shot.high:+}), and against long passes {attempts_long.shot.gap:+} ({attempts_long.shot.low:+} to {attempts_long.shot.high:+}).</p>
+<p>The opponent was in the box within 15 seconds {attempts.their_box.switch:%} of the time, after a switch or a usual pass.</p>
 
 <h2>Where the ball arrives</h2>
 <table class="numbers">
-<thead><tr><th scope="col">Area</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Difference<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
+<thead><tr><th scope="col">Against usual passes</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Points apart<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
 <tbody>
 {zone_rows}
 </tbody>
 </table>
-<p>These are against usual passes to the same area. In a team’s own half the gap could be zero. The intervals overlap, so the table shows a gap past halfway, and it does not prove that the final third differs from the zone before it. The zones were chosen after a first look at the data.</p>
-<p>We also split the switches by pressure on the passer, age of the attack, time in the air and yards gained. Within each split the intervals overlap.</p>
+<p>The gap past halfway is {halves.gap:+} points larger than in a team’s own half ({halves.low:+} to {halves.high:+}). Against long passes it is {past_long.box.switch:%} to {past_long.box.other:%}, again borderline: {past_long.box.gap:+} ({past_long.box.low:+} to {past_long.box.high:+}).</p>
+<p>Pressure on the passer, age of the attack, time in the air and yards gained showed no clear difference.</p>
 
 <h2 id="teams">Look at a team</h2>
 <p><label for="team">Team, with its number of switches</label><br>
@@ -50,18 +51,19 @@
 <p id="summary"></p>
 <p id="status" class="quiet" role="status" tabindex="-1"></p>
 <div id="map"></div>
-<p class="quiet">Where each switch ended. <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><circle class="box" cx="1.5" cy="1.5" r="1.2"/></svg> the ball was in the box within 15 seconds, <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><circle class="none" cx="1.5" cy="1.5" r="1"/></svg> it was not, <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><path class="failed" d="M.7 .7l1.6 1.6m0 -1.6l-1.6 1.6"/></svg> the switch failed. The team attacks <span id="way">to the right</span>.</p>
+<p class="quiet">Where each switch ended, attacking <span id="way">to the right</span>. <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><circle class="box" cx="1.5" cy="1.5" r="1.2"/></svg> in the box within 15 seconds, <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><circle class="none" cx="1.5" cy="1.5" r="1"/></svg> not in the box, <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><path class="failed" d="M.7 .7l1.6 1.6m0 -1.6l-1.6 1.6"/></svg> not completed.</p>
 <div id="moment"></div>
 <div id="list"></div>
 </div>
 
 <h2>How it was done</h2>
-<p>A switch is an open play pass that travels at least 40 yards sideways, half the width of the pitch. This is also StatsBomb’s own tag. A wing is the outer fifth of the width. The ball is in the box when a completed pass or a carry ends there, in the same possession.</p>
-<p>Each switch that reached the wing is compared with the same team’s other passes that reached a wing within five yards as far up the pitch, with the same score state, the same kind of attack and an attack of similar age. {place.alone} switches had no such pass and are left out. The intervals come from resampling whole matches. The <a href="https://github.com/denizdurbin/switch-of-play/blob/main/RULES.md">rules</a>, and what would have ended the claim, were written before the checks were run.</p>
+<p>We found {switches} switches in open play, {completed} of them completed, in {matches} matches at the 2023 Women’s World Cup and the last two Euros. Half the width is 40 yards, which is also how StatsBomb tags a switch. A wing is the outer fifth of the width. The ball is in the box when a completed pass or a carry ends there in the same possession.</p>
+<p>Each switch that reached a wing is compared with the same team’s passes to a wing within five yards as far up the pitch, with the same score state (ahead, level, behind), kind of attack and age of attack. {place.alone} had no such pass and are left out. All attempts are compared from where they started. For the intervals we left out one match at a time and measured how much the answer moved.</p>
+<p>The <a href="https://github.com/denizdurbin/switch-of-play/blob/main/RULES.md">rules</a> were written after a first look at the data and before these checks. They list what would have ended the claim, and every later change.</p>
 <details>
 <summary>The first row again, in other ways</summary>
 <table class="numbers">
-<thead><tr><th scope="col">Variation</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Difference<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
+<thead><tr><th scope="col">Variation</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Points apart<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
 <tbody>
 {variation_rows}
 </tbody>
@@ -70,13 +72,13 @@
 
 <h2>What this cannot say</h2>
 <ul>
-<li>That the switch caused it. Players switch when they see the far side open. An open defence may explain both the pass and what followed. The data holds only the players on camera, so we could not compare how open the far side was.</li>
-<li>Anything about club football. These are national teams at three tournaments.</li>
-<li>Which team is best at it. Most teams have too few switches to compare.</li>
+<li>That the switch caused it. An open far side may explain both the pass and what followed, and the data has only the players on camera.</li>
+<li>Anything about club football.</li>
+<li>Which team is best at it. Most have too few switches to compare.</li>
 </ul>
 
 <footer>
 <p><a href="https://statsbomb.com"><img class="logo" src="statsbomb.png" alt="StatsBomb"></a></p>
-<p>Data: StatsBomb. Your browser loads it from <a href="https://github.com/statsbomb/open-data">their open data</a>, and this site stores none of the positions. By Deniz Durbin. <a href="https://github.com/denizdurbin/switch-of-play">Code, rules and design decisions</a>.</p>
+<p>Positions load from <a href="https://github.com/statsbomb/open-data">StatsBomb’s open data</a>. Only the two drawings of the final are stored here. By Deniz Durbin. <a href="https://github.com/denizdurbin/switch-of-play">Code, rules and design decisions</a>.</p>
 </footer>
 </main>

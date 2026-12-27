@@ -50,3 +50,16 @@ These were not planned. A reviewer asked for them after the results above were k
 - **Where the ball arrives.** The three zones, and the other splits in `findings.json`, were also chosen after a first look.
 
 Check 1 stays the main result, because it was fixed in advance. The page shows the long pass check next to it and says it was added later.
+
+## A different interval, 27 December 2026, after seeing the results
+
+Intervals now come from leaving out one match at a time (the jackknife), not from the 1,000 resamples set above. A reviewer found that resampling was off centre where a switch has few comparison passes: against long passes the gap is +4.0 points, but the resamples averaged +3.1.
+
+| In points, "into the box" | Gap | Resampling, the first plan | One match left out, now |
+|---|---|---|---|
+| Usual passes, the main result | +6.5 | +3.3 to +9.4 | +3.2 to +9.7 |
+| Long passes | +4.0 | −0.7 to +6.3 | −0.1 to +8.2 |
+| Past halfway, usual passes | +9.7 | +4.7 to +14.3 | +4.7 to +14.7 |
+| Past halfway, long passes | +6.2 | −0.9 to +10.0 | −0.1 to +12.5 |
+
+None of these changes sides of zero. One result elsewhere does: shots, all attempts, against long passes went from "−4.1 to 0.0" to "−3.8 to +0.3". A third method, the basic bootstrap, was tried as well. It would have put both long pass results clear of zero (+1.7 to +8.7 and +2.4 to +13.3). It was not chosen, because picking the method that makes a borderline result look certain is what these rules are meant to prevent.
