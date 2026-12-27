@@ -1,0 +1,42 @@
+# Rules, written before the checks were run
+
+27 December 2026. A first look had already been seen when this was written: on 126 matches, balls reaching a wing by a switch were followed by an entry into the box within 15 seconds 20.4% of the time, against 13.2% for other balls to a similar area. So this is not a blind test. These rules exist to stop the result being chosen afterwards.
+
+## Words
+
+- **Switch:** an open play pass that travels at least 40 yards sideways, half the width of StatsBomb's 80 yard pitch. This is StatsBomb's own tag.
+- **Open play pass:** not a corner, free kick, throw-in, goal kick or kick-off.
+- **Wing:** the outer fifth of the width on either side.
+- **Arrival:** the moment a completed pass reaches its receiver. The clock starts here.
+- **Into the box:** within 15 seconds and in the same possession, the team completes a pass or carry that ends in the opponent's box. This is the main outcome. A shot (penalties left out) is the second.
+
+## Check 1. Same team, same place
+
+Each completed switch that arrives on a wing is compared with the same team's other completed passes that arrive on a wing:
+
+- ending within 5 yards as far up the pitch,
+- in the same score state (ahead, level, behind),
+- in the same kind of possession (counter-attack, from a corner or free kick, other),
+- with the possession in the same age band (under 5 seconds, 5 to 15, over 15).
+
+The result is the average over switches of its own outcome minus the average outcome of its comparison passes. A switch without any comparison pass is left out and counted. Intervals are 95%, from 1,000 resamples of whole matches.
+
+**What kills the claim:** the interval for "into the box" includes zero. If the gap is under 3.6 points, half of the first look, only this number is published and the words "pays off" go.
+
+## Check 2. Counting the failures
+
+Every attempted switch, completed or not, against every other attempted open play pass by the same team that starts within 5 yards of the same spot (left and right mirrored), with the same pressure on the passer, score state and kind of possession. The same outcomes, and also the opponent's: a shot by them, or an entry into the team's box, within 15 seconds after the pass ends.
+
+**What kills the claim:** no advantage per attempt, or the opponent's gain cancels it. Then the text says "when a switch arrives" and gives the failure rate beside it.
+
+## Check 3. Does it hold
+
+Check 1 again with: the sections definition (crossing 3 or more of 5), windows of 10 and 20 seconds, each tournament left out, and the four teams with most switches left out.
+
+**What kills the claim:** the sign flips in any run. All runs are published, not the best one.
+
+## Whatever happens
+
+- "Was followed by", never "leads to" or "creates".
+- No ranking of teams. No percentage for a team with fewer than 30 switches.
+- What did not matter is published too.

@@ -1,0 +1,19 @@
+[project]
+name = "switch"
+version = "0.1.0"
+description = "When does switching the play pay off in women's football?"
+requires-python = ">=3.12"
+dependencies = ["numpy"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/switch"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
