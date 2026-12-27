@@ -2,7 +2,7 @@
 
 from math import inf
 
-from .source import read
+from .source import read, team_name
 
 LENGTH, WIDTH = 120, 80  # StatsBomb's pitch, in yards. Teams always attack towards x = 120.
 HALF_WIDTH = WIDTH / 2
@@ -72,7 +72,7 @@ def of_match(match: dict) -> list[dict]:
     for index, event in enumerate(events):
         if event["period"] >= SHOOT_OUT:
             break
-        now, team = clock(event), event["team"]["name"]
+        now, team = clock(event), team_name(event["team"]["name"])
         began.setdefault((event["period"], event["possession"]), now)
         kind = event["type"]["name"]
         if kind == "Own Goal For" or (kind == "Shot" and event["shot"]["outcome"]["name"] == "Goal"):

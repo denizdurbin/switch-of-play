@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When does switching the play pay off?</title>
+<meta name="description" content="Switches of play in {matches} women's World Cup and Euro matches, and what followed them.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+<body data-commit="{commit}">
+<main>
+<h1>When does switching the play pay off?</h1>
+
+<p class="lead">Past the halfway line. In {matches} matches at the 2023 Women’s World Cup and the last two Euros, a switch that reached the wing was followed by the ball in the box within 15 seconds {place.box.switch:%} of the time. For the same team’s other passes to the same area it was {place.box.other:%}.</p>
+
+<div class="pair">
+<figure><img src="final-pass.svg" width="620" height="410" alt="Abelleira, right of centre just inside England’s half, passes diagonally to the left wing. Seven England players are near the ball or in the middle."><figcaption>World Cup final 2023, 28:22. Teresa Abelleira switches the play to Spain’s left. The ball travels 37 metres sideways.</figcaption></figure>
+<figure><img src="final-arrival.svg" width="620" height="410" alt="Caldentey receives on the left wing with the nearest England player six metres away."><figcaption>2.6 seconds later Mariona Caldentey has it. Five seconds after that, Olga Carmona scores the only goal of the final.</figcaption></figure>
+</div>
+<p class="quiet">Filled circles are Spain, attacking to the right. Open squares are England. Grey is out of the camera’s view, and players there are not in the data.</p>
+
+<h2>It depends on where the ball arrives</h2>
+<table>
+<thead><tr><th scope="col">The ball reaches the wing in</th><th scope="col" class="number">After a switch</th><th scope="col" class="number">Other passes</th><th scope="col" class="number">Difference, points</th><th scope="col" class="number">Switches</th></tr></thead>
+<tbody>
+{zone_rows}
+</tbody>
+</table>
+<p>The percentages say how often the ball was in the box within 15 seconds. In brackets is the 95% interval, from resampling whole matches. In a team’s own half the gap could be zero. The three intervals overlap, so this shows a gap past halfway, and it does not prove that each zone differs from the next.</p>
+<p>These zones were chosen after a first look at the data. Other splits were tried too: whether the passer was pressed, how old the attack was, how long the ball was in the air, and whether it went forward. Their intervals all overlap.</p>
+
+<h2>Nearly a third never arrive</h2>
+<p>Of {switches} switches, {completed} were completed. Counting the failures, {attempts.box.switch:%} of all attempts were followed by the ball in the box, against {attempts.box.other:%} for the same team’s other passes from the same spot. The difference is {attempts.box.gap:+} points ({attempts.box.low:+} to {attempts.box.high:+}).</p>
+<p>For shots the picture is weaker. Completed switches were followed by more of them ({place.shot.switch:%} against {place.shot.other:%}). Once failures count, the difference is {attempts.shot.gap:+} points, and the interval includes zero ({attempts.shot.low:+} to {attempts.shot.high:+}).</p>
+
+<h2>Look at a team</h2>
+<p><label for="team">Team, with its number of switches</label><br>
+<select id="team" disabled><option value="">Choose a team</option></select></p>
+<noscript><p>This part needs JavaScript.</p></noscript>
+<div id="browse" hidden>
+<p id="summary"></p>
+<p id="status" class="quiet" role="status"></p>
+<div id="map"></div>
+<p class="quiet">Attacking to the right, or up on a phone. <span class="key box"></span>followed by the ball in the box <span class="key none"></span>completed, not in the box <span class="key failed"></span>not completed</p>
+<div id="moment"></div>
+<div id="list"></div>
+</div>
+
+<h2>How it was done</h2>
+<p>A switch is an open play pass that travels at least 40 yards sideways, half the width of the pitch. This is also StatsBomb’s own tag. A wing is the outer fifth of the width.</p>
+<p>Each switch is compared with the same team’s other passes that reach a wing within five yards as far up the pitch, with the same score state, the same kind of attack and an attack of similar age. {place.alone} switches had no such pass and are left out. The rules, and what would have ended the claim, were <a href="https://github.com/denizdurbin/switch/blob/main/RULES.md">written down</a> before the checks were run.</p>
+<p>The result keeps its sign in all {runs} variations: a definition based on sections of the pitch, windows of 10 and 20 seconds, each tournament left out, and the four teams with most switches left out.</p>
+
+<h2>What this cannot say</h2>
+<ul>
+<li>That the switch caused it. Players switch when they see the far side open. A stretched defence may explain both the pass and what followed, and the camera rarely shows the far side at that moment.</li>
+<li>Anything about club football. These are national teams at three tournaments.</li>
+<li>Which team is best at it. Most teams have too few switches to compare.</li>
+</ul>
+
+<footer>
+<p><a href="https://statsbomb.com"><img class="logo" src="statsbomb.png" alt="StatsBomb"></a></p>
+<p>Data: StatsBomb. Your browser loads it from <a href="https://github.com/statsbomb/open-data">their open data</a>, and this site stores none of the positions. By Deniz Durbin. <a href="https://github.com/denizdurbin/switch">Code, rules and design decisions</a>.</p>
+</footer>
+</main>
