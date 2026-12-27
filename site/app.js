@@ -68,10 +68,9 @@ function drawMap() {
 function outline() {
   list.replaceChildren(
     ...Object.entries(teams[team]).map(([id, events]) => {
-      const box = events.filter(([, followed]) => followed === 'box').length
       const section = element('details', '', { id: `match-${id}` })
       section.append(
-        element('summary', `${matches[id].tournament}, ${matches[id].stage}: ${title(matches[id])}. ${count(events.length, 'switch')}, ${box} into the box`),
+        element('summary', `${matches[id].tournament}, ${matches[id].stage}: ${title(matches[id])}. ${count(events.length, 'switch')}`),
         element('div', events.length ? 'Loading' : 'No switches in open play.'),
       )
       return section
@@ -136,7 +135,7 @@ async function load(waiting) {
     const loaded = `${total - left - failed.length} of ${total} matches loaded from StatsBomb.`
     status.replaceChildren(left ? loaded + lost : lost && `This map is incomplete. ${loaded}${lost}`)
     if (!left && lost) {
-      const again = () => (status.focus(), load([...failed]))
+      const again = () => (status.focus(), load([...failed]), show())
       status.append(element('button', 'Try again', { type: 'button', onclick: again }))
     }
   }
@@ -283,7 +282,8 @@ try {
   // A shared link is about a team or a moment, so go there, unless the reader has already started to scroll
   if (team) $('teams').scrollIntoView()
   arriving = Boolean(chosen)
-  for (const kind of ['wheel', 'touchmove', 'keydown']) addEventListener(kind, () => (arriving = false), { once: true })
-} catch {
+  for (const kind of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(kind, () => (arriving = false), { once: true })
+} catch (error) {
+  console.error(error)
   picker.after(element('p', 'The list of switches did not load. Reload the page to try again.'))
 }

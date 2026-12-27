@@ -19,7 +19,7 @@ def test_points_have_a_sign_and_zero_has_none():
 def test_the_abstract_fits_the_format_and_its_numbers_are_the_findings():
     text = (ROOT / "README.md").read_text().split("#### Introduction")[1].split("## Run it")[0]
     assert len(text.split()) <= 300
-    place, past = FINDINGS["place"]["box"], FINDINGS["splits"]["Past halfway"]["box"]
+    place, past = FINDINGS["place"]["box"], FINDINGS["past"]["box"]
     long = FINDINGS["long"]["25 yards or longer"]["box"]
     wanted = [found[side] for found in (place, past, long) for side in ("switch", "other")]
     assert re.findall(r"(\d+)%", text) == [f"{100 * value:.0f}" for value in wanted]
@@ -36,12 +36,15 @@ def test_no_positions_are_published():
         assert "location" not in file.read_text(), file
 
 
-def test_what_the_text_says_about_zero():
+def test_what_the_text_calls_clear_and_not_clear():
     def clear(found):
         return found["low"] > 0 or found["high"] < 0
 
-    assert clear(FINDINGS["place"]["box"]) and clear(FINDINGS["halves"]) and clear(FINDINGS["splits"]["Past halfway"]["box"])
-    borderline = [FINDINGS["long"]["25 yards or longer"]["box"], FINDINGS["past_long"]["Past halfway"]["box"]]
-    assert all(-0.01 < found["low"] < 0 < found["high"] for found in borderline)
-    assert not clear(FINDINGS["zones"]["Own half"]["box"]) and not clear(FINDINGS["attempts"]["shot"])
-    assert not clear(FINDINGS["attempts_long"]["shot"]) and clear(FINDINGS["attempts"]["net_box"])
+    halves, *others = FINDINGS["contrasts"].values()
+    yes = [FINDINGS["place"]["box"], FINDINGS["past"]["box"], FINDINGS["match"]["box"], FINDINGS["attempts"]["net_box"], halves]
+    no = [
+        FINDINGS["long"]["25 yards or longer"]["box"], FINDINGS["past_long"]["box"], FINDINGS["match_long"]["box"],
+        FINDINGS["zones"]["Own half"]["box"], FINDINGS["attempts"]["shot"], FINDINGS["attempts_long"]["shot"], *others,
+    ]
+    assert all(map(clear, yes)) and not any(map(clear, no))
+    assert all(run["box"]["low"] > 0 for run in FINDINGS["stability"].values())

@@ -4,7 +4,7 @@ from math import hypot, inf
 
 from .source import read, team_name
 
-LENGTH, WIDTH = 120, 80  # StatsBomb's pitch, in yards. Teams always attack towards x = 120.
+WIDTH = 80  # of StatsBomb's pitch, in yards. It is 120 long and teams always attack towards x = 120.
 HALF_WIDTH = WIDTH / 2
 SET_PIECES = {"Corner", "Free Kick", "Throw-in", "Goal Kick", "Kick Off"}
 WINDOWS = (10, 15, 20)

@@ -53,7 +53,7 @@ function name(player, text, others, to, upright) {
   const [x, y] = to(player)
   const [wide, tall] = upright ? [80, 120] : [120, 80]
   const length = text.length * 1.75
-  const sides = [[2.6, 1, 0, 'start'], [3, 4.4, 0, 'start'], [-2.6, 1, -length, 'end'], [0, -2.8, -length / 2, 'middle'], [0, 5, -length / 2, 'middle']]
+  const sides = [[3.2, 1.6, 0, 'start'], [3, 4.4, 0, 'start'], [-2.6, 1, -length, 'end'], [0, -2.8, -length / 2, 'middle'], [0, 5, -length / 2, 'middle']]
   const covered = ([dx, dy, left]) => {
     const [x1, y2] = [x + dx + left, y + dy]
     const off = x1 < 0 || x1 + length > wide || y2 < 3 || y2 > tall

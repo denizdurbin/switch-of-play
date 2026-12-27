@@ -57,9 +57,15 @@ Intervals now come from leaving out one match at a time (the jackknife), not fro
 
 | In points, "into the box" | Gap | Resampling, the first plan | One match left out, now |
 |---|---|---|---|
-| Usual passes, the main result | +6.5 | +3.3 to +9.4 | +3.2 to +9.7 |
-| Long passes | +4.0 | −0.7 to +6.3 | −0.1 to +8.2 |
-| Past halfway, usual passes | +9.7 | +4.7 to +14.3 | +4.7 to +14.7 |
+| Usual passes, the main result | +6.5 | +3.2 to +9.5 | +3.2 to +9.7 |
+| Long passes | +4.0 | −0.6 to +6.8 | −0.1 to +8.2 |
+| Past halfway, usual passes | +9.7 | +4.6 to +14.5 | +4.7 to +14.7 |
 | Past halfway, long passes | +6.2 | −0.9 to +10.0 | −0.1 to +12.5 |
 
-None of these changes sides of zero. One result elsewhere does: shots, all attempts, against long passes went from "−4.1 to 0.0" to "−3.8 to +0.3". A third method, the basic bootstrap, was tried as well. It would have put both long pass results clear of zero (+1.7 to +8.7 and +2.4 to +13.3). It was not chosen, because picking the method that makes a borderline result look certain is what these rules are meant to prevent.
+None of these changes sides of zero. Some results for shots do. Against long passes, all attempts went from "−4.1 to 0.0" to "−3.8 to +0.3". Two small splits that the page does not show also moved across it. A third method, the basic bootstrap, was tried as well. It would have put both long pass results clear of zero (about +1.5 to +8.7 and +2.4 to +13.3). It was not chosen, because picking the method that makes a borderline result look certain is what these rules are meant to prevent.
+
+## Same match only, 27 December 2026, after the last review
+
+Most comparison passes come from the team's other matches, against other opponents. So check 1 is repeated with passes from the same match only. Against usual passes the gap holds: +6.0 (+2.6 to +9.4), 634 switches. Against long passes it is gone: −0.8 (−5.6 to +4.0), 338 switches. The second set is smaller and not the same switches, because many had no other long pass in the same match.
+
+The page also says that pressure, age of the attack, time in the air and yards gained made no clear difference. Each is now tested directly, as the gap for one group of switches minus the gap for the rest (`contrasts` in `findings.json`).

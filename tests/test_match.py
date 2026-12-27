@@ -121,3 +121,15 @@ def test_the_long_pass_check_leaves_out_short_passes():
 def test_a_switch_with_nothing_to_compare_is_counted():
     rows = [row(1, True, True), row(1, True, True, team="B"), row(1, False, False)]
     assert compare.check_place(rows)["alone"] == 1
+
+
+def test_the_same_match_check_leaves_out_other_matches():
+    rows = [row(1, True, True), row(1, False, False), row(2, False, True), row(2, True, True), row(2, False, False)]
+    assert compare.check_place(rows, group=compare.same_place_and_match)["box"]["other"] == 0.25
+
+
+def test_a_contrast_is_one_gap_minus_the_other():
+    far, near = {"end_x": 90.0}, {"end_x": 30.0}
+    rows = [row(m, True, m < 3, **far) for m in (1, 2, 3, 4)] + [row(m, False, False, **far) for m in (1, 2)]
+    rows += [row(m, True, m == 1, **near) for m in (1, 2, 3, 4)] + [row(m, False, False, **near) for m in (1, 2)]
+    assert compare.check_contrast(rows, lambda r: r["end_x"] >= 60)["gap"] == 0.25

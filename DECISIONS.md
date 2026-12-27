@@ -13,7 +13,7 @@ Newest last. "Council" means independent AI reviewers with different roles, alwa
 | 7 | Static page, plain JavaScript, numbers made by Python | 3 of 3 | Streamlit (a server that sleeps), React (nothing here needs it) |
 | 8 | First the finding in one sentence, then the 2023 final | 3 of 3 | The goal first: a picked example must illustrate a finding, not stand in for it |
 | 9 | Failed switches are drawn, quietly | 3 of 3 | Hiding them flatters every team |
-| 10 | Two states on the map: in the box or not | 2 of 3 | A third state for shots: a team has only 3 or 4 |
+| 10 | Two states on the map: in the box or not | 2 of 3 | A third state for shots: a team has 3 or 4 on average |
 | 11 | The browser loads positions from StatsBomb | 3 of 3 | A copy in the repo, or one drawing per team: the agreement forbids passing the data on |
 | 12 | One drawing, the 2023 final, is published as a picture | own call | Loading it live too: the first thing on the page would wait for 1 MB |
 | 13 | "When" is answered by three zones, and the page says other splits were tried | 3 of 3 | A table of every split invites picking the best one |
@@ -51,3 +51,14 @@ Newest last. "Council" means independent AI reviewers with different roles, alwa
 | 35 | No "copy link" button | own call | The coach asked for one. The address bar already has the link, and the button would need its own message |
 | 36 | About a fifth of the words went | editor | Keeping every caveat twice |
 | 37 | Tests are checked by breaking the code on purpose. 25 faults, all noticed | cup judge | Counting tests: 15 passed while 14 faults went unseen |
+
+## Round 3, after a fact checker, a designer, and an interviewer. None found anything that had to be fixed
+
+| # | Decision | Vote | Rejected, and why |
+|---|---|---|---|
+| 38 | Against other long passes: "no clear gap". **This replaces 27** | 3 of 3 | "Borderline": it leaned on the kinder of two results, once the same match check was known. "Disappears": too strong for 338 switches |
+| 39 | The same match check is one sentence with its numbers under the table, and two rows in the folded table | 2 of 3 | Two more rows in the main table: six rows cannot be read at a glance. The club analyst voted for them, so that nothing looks hidden |
+| 40 | "Did not clearly differ by pressure, age, time in the air or yards" is now tested directly | fact checker | Comparing two intervals by eye |
+| 41 | Helvetica or Arial, without "Helvetica Neue" first | designer | On some Linux machines that name brings up Inter, a tell of generated pages |
+| 42 | Match headings lose their "into the box" count | designer | It is in the table below, and wrapped badly |
+| 43 | The loop stops here | rule set at the start: stop when critics find nothing worth fixing | More rounds: the last changes were wording and small sizes |

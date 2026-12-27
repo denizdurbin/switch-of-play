@@ -5,12 +5,12 @@ A switch of play moves the ball from one side of the pitch to the other. Coaches
 
 The measure is how often the ball was in the opponent's box within 15 seconds. When a switch reached the wing it was 19%, against 12% for the same team's usual passes to the same area. Past the halfway line, an area chosen after a first look, it was 27% against 18%.
 
-The usual pass to the wing is short. Against a team's other long passes the gap is smaller, 19% to 15%, and borderline: the interval just includes zero. Counting failed passes, no difference in shots is clear. None of this shows that the switch is the cause.
+The usual pass to the wing is short. Against a team's other long passes there is no clear gap: 19% to 15% over all matches, and none within the same match. Counting failed passes, there is no clear difference in shots either. None of this shows that the switch is the cause.
 
 #### Use cases
 - **Preparing for an opponent:** see every switch by a team on one pitch, from where to where, and what followed.
 - **Planning your own attack:** see where on the pitch switches were followed by something, and where they were not.
-- **Showing players:** open any switch and see who was where when it was played and when it arrived. Every moment has its own link.
+- **Showing players:** open a switch and see the players on camera when it was played and when it arrived. Each has its own link.
 
 #### Potential audience
 Analysts and coaches of women's teams, and anyone who wants to check a common piece of coaching advice.
@@ -35,4 +35,4 @@ The question is Deniz Durbin's. The code and text were written by AI agents (Cla
 
 ## Data
 
-[StatsBomb open data](https://github.com/statsbomb/open-data), under their Public Data User Agreement. None of it is stored here except in the two drawings of the 2023 final. The page loads the positions from StatsBomb.
+[StatsBomb open data](https://github.com/statsbomb/open-data), under their Public Data User Agreement. No events or positions are stored here, except in the two drawings of the 2023 final. The repository holds match details, event ids and our results. The page loads the rest from StatsBomb.

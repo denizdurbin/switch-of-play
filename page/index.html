@@ -12,7 +12,7 @@
 <h1>When does switching the play pay off?</h1>
 
 <p class="lead">A switch is a pass that crosses at least half the width of the pitch. When one reached the wing, the ball was in the box within 15 seconds {place.box.switch:%} of the time. After the same team’s usual passes to the same area it was {place.box.other:%}.</p>
-<p>Past the halfway line, an area we chose after a first look, it was {past.box.switch:%} against {past.box.other:%}. In a team’s own half there was no clear gap. The usual pass is short, though. Against a team’s other long passes the gap is borderline: the interval just includes zero.</p>
+<p>Past the halfway line, an area we chose after a first look, it was {past.box.switch:%} against {past.box.other:%}. In a team’s own half there was no clear gap. The usual pass is short, though. Against a team’s other long passes there is no clear gap.</p>
 
 <div class="pair">
 <figure><img src="final-pass.svg" width="620" height="410" alt="Abelleira, right of centre just inside England’s half, passes diagonally to the left wing. Seven England players are near the ball or in the middle."><figcaption>World Cup final 2023, 28:22. Teresa Abelleira switches the play to Spain’s left.</figcaption></figure>
@@ -29,7 +29,8 @@
 </tbody>
 </table>
 <p class="quiet">* 25 yards or more. Added later, because the usual pass to the wing is short.</p>
-<p>From the same spots, {attempts.completed.switch:%} of switches were completed, against {attempts.completed.other:%} of usual passes and {attempts_long.completed.other:%} of long ones.</p>
+<p>Within the same match, so against the same opponent, the gap over usual passes holds: {match.box.gap:+} ({match.box.low:+} to {match.box.high:+}). The gap over long passes does not: {match_long.box.gap:+} ({match_long.box.low:+} to {match_long.box.high:+}). That check was added last and covers fewer switches, {match_long.box.n} of them.</p>
+<p>From the same spots, {attempts.completed.switch:%} of switches were completed, against {attempts.completed.other:%} of usual passes. Where there were long passes to compare, it was {attempts_long.completed.switch:%} against {attempts_long.completed.other:%}.</p>
 <p>Shots show less. Switches that reached the wing were followed by a shot {place.shot.switch:%} of the time, usual passes {place.shot.other:%}: {place.shot.gap:+} points ({place.shot.low:+} to {place.shot.high:+}). Counting failed passes it was {attempts.shot.gap:+} ({attempts.shot.low:+} to {attempts.shot.high:+}), and against long passes {attempts_long.shot.gap:+} ({attempts_long.shot.low:+} to {attempts_long.shot.high:+}).</p>
 <p>The opponent was in the box within 15 seconds {attempts.their_box.switch:%} of the time, after a switch or a usual pass.</p>
 
@@ -40,8 +41,8 @@
 {zone_rows}
 </tbody>
 </table>
-<p>The gap past halfway is {halves.gap:+} points larger than in a team’s own half ({halves.low:+} to {halves.high:+}). Against long passes it is {past_long.box.switch:%} to {past_long.box.other:%}, again borderline: {past_long.box.gap:+} ({past_long.box.low:+} to {past_long.box.high:+}).</p>
-<p>Pressure on the passer, age of the attack, time in the air and yards gained showed no clear difference.</p>
+<p>The gap past halfway is {halves.gap:+} points larger than in a team’s own half ({halves.low:+} to {halves.high:+}). Against long passes past halfway it is {past_long.box.switch:%} to {past_long.box.other:%}, which is not a clear gap either: {past_long.box.gap:+} ({past_long.box.low:+} to {past_long.box.high:+}).</p>
+<p>The gap did not clearly differ by pressure on the passer, age of the attack, time in the air or yards gained.</p>
 
 <h2 id="teams">Look at a team</h2>
 <p><label for="team">Team, with its number of switches</label><br>
@@ -58,7 +59,7 @@
 
 <h2>How it was done</h2>
 <p>We found {switches} switches in open play, {completed} of them completed, in {matches} matches at the 2023 Women’s World Cup and the last two Euros. Half the width is 40 yards, which is also how StatsBomb tags a switch. A wing is the outer fifth of the width. The ball is in the box when a completed pass or a carry ends there in the same possession.</p>
-<p>Each switch that reached a wing is compared with the same team’s passes to a wing within five yards as far up the pitch, with the same score state (ahead, level, behind), kind of attack and age of attack. {place.alone} had no such pass and are left out. All attempts are compared from where they started. For the intervals we left out one match at a time and measured how much the answer moved.</p>
+<p>Each switch that reached a wing is compared with the same team’s other passes to a wing within five yards as far up the pitch, with the same score state (ahead, level, behind), kind of attack and age of attack. {place.alone} had no such pass and are left out. All attempts are compared from where they started. For the intervals we left out one match at a time and measured how much the answer moved.</p>
 <p>The <a href="https://github.com/denizdurbin/switch-of-play/blob/main/RULES.md">rules</a> were written after a first look at the data and before these checks. They list what would have ended the claim, and every later change.</p>
 <details>
 <summary>The first row again, in other ways</summary>

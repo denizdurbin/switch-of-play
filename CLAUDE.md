@@ -23,7 +23,7 @@ python -m http.server -d site     # then open http://localhost:8000
 
 ## Rules that must hold
 
-- **No StatsBomb data in the repository.** Their agreement forbids passing it on. The repo holds event ids and our results. The browser loads positions from their GitHub, pinned to one commit. The only exception is the one published drawing at the top.
+- **No StatsBomb data in the repository.** Their agreement forbids passing it on. The repo holds event ids and our results. The browser loads positions from their GitHub, pinned to one commit. The only exceptions are the two drawings of the 2023 final at the top.
 - StatsBomb's logo and name stay on the page.
 - Say "was followed by". Never "leads to", "creates", "boosts" or "X times more likely". The comparison cannot show cause.
 - Every rate comes with its comparison, its interval and its n. No team ranking. No percentage for a team with fewer than 30 switches.
@@ -32,7 +32,7 @@ python -m http.server -d site     # then open http://localhost:8000
 
 ## Design
 
-Minimal: if something can go, it goes. White page, near-black text, system Helvetica or Arial, one column of text about 65 characters wide, aligned left. Figures sit directly after the sentence that needs them.
+Minimal: if something can go, it goes. White page, near-black text, Helvetica or Arial, one column of text about 65 characters wide, aligned left. Figures sit directly after the sentence that needs them.
 
 - One accent, `#0057b8`, with one meaning: a switch, and on the map one that was followed by the ball in the box. Everything else is grey or black. Links are underlined ink.
 - Colour is never the only signal. Lines also differ in weight and dash, teams in shape and fill.

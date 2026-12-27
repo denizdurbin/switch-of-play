@@ -20,17 +20,13 @@ ZONES = {
     "First 20 yards past halfway": lambda row: 60 <= row["end_x"] < 80,
     "Final third": lambda row: row["end_x"] >= 80,
 }
-SPLITS = {
-    "Past halfway": lambda row: row["end_x"] >= 60,
+PAST_HALFWAY = {"Past halfway": lambda row: row["end_x"] >= 60}
+CONTRASTS = {
+    **PAST_HALFWAY,
     "Passer under pressure": lambda row: row["pressed"],
-    "Passer not under pressure": lambda row: not row["pressed"],
-    "Attack under 5 seconds old": lambda row: row["age"] < 5,
-    "Attack 5 to 15 seconds old": lambda row: 5 <= row["age"] <= 15,
     "Attack over 15 seconds old": lambda row: row["age"] > 15,
-    "10 or more yards forward": lambda row: row["end_x"] - row["x"] >= 10,
-    "Less than 10 yards forward": lambda row: row["end_x"] - row["x"] < 10,
-    "Under 2.4 seconds in the air": lambda row: row["flight"] < 2.4,
     "2.4 seconds or more in the air": lambda row: row["flight"] >= 2.4,
+    "10 or more yards forward": lambda row: row["end_x"] - row["x"] >= 10,
 }
 
 
@@ -81,19 +77,22 @@ def page(findings: dict) -> str:
     """page/index.html with every {name:how} replaced from the findings, so that no result is typed by hand."""
     comparisons = {
         "Reached the wing: usual passes": findings["place"]["box"],
-        "Reached the wing: long passes *": findings["long"]["25 yards or longer"]["box"],
+        "Reached the wing: long passes&nbsp;*": findings["long"]["25 yards or longer"]["box"],
         "All attempts: usual passes": findings["attempts"]["box"],
-        "All attempts: long passes *": findings["attempts_long"]["box"],
+        "All attempts: long passes&nbsp;*": findings["attempts_long"]["box"],
     }
     lengths = {f"Against passes of {name}": run for name, run in findings["long"].items() if "25" not in name}
-    variations = {**lengths, **findings["stability"]}
+    matches = {
+        "Only passes in the same match": findings["match"],
+        "Only passes of 25 yards or longer in the same match": findings["match_long"],
+    }
+    variations = {**findings["stability"], **lengths, **matches}
     known = {
         **findings,
         "comparison_rows": "\n".join(line(*item) for item in comparisons.items()),
         "zone_rows": "\n".join(line(name, zone["box"]) for name, zone in findings["zones"].items()),
         "variation_rows": "\n".join(line(name, run["box"]) for name, run in variations.items()),
-        "past": findings["splits"]["Past halfway"],
-        "past_long": findings["past_long"]["Past halfway"],
+        "halves": findings["contrasts"]["Past halfway"],
     }
 
     def look_up(match: re.Match) -> str:
@@ -121,9 +120,11 @@ def main() -> None:
         "long": compare.check_long(rows),
         "attempts_long": compare.check_attempts(rows, compare.is_long),
         "zones": compare.check_split(rows, ZONES),
-        "splits": compare.check_split(rows, SPLITS),
-        "past_long": compare.check_split(rows, {"Past halfway": SPLITS["Past halfway"]}, compare.is_long),
-        "halves": compare.check_halves(rows),
+        "past": compare.check_split(rows, PAST_HALFWAY)["Past halfway"],
+        "past_long": compare.check_split(rows, PAST_HALFWAY, compare.is_long)["Past halfway"],
+        "contrasts": {name: compare.check_contrast(rows, belongs) for name, belongs in CONTRASTS.items()},
+        "match": compare.check_place(rows, group=compare.same_place_and_match),
+        "match_long": compare.check_place(rows, against=compare.is_long, group=compare.same_place_and_match),
     }
     write("findings.json", rounded(findings), indent=1)
     write("matches.json", {match.pop("id"): match for match in matches})

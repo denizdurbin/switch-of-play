@@ -30,6 +30,10 @@ def same_place(row: dict) -> tuple:
     return row["team"], row["score"], row["kind"], age_band(row["age"])
 
 
+def same_place_and_match(row: dict) -> tuple:
+    return *same_place(row), row["match"]
+
+
 def same_start(row: dict) -> tuple:
     return row["team"], row["score"], row["kind"], row["pressed"]
 
@@ -111,10 +115,10 @@ def within(name: str, seconds: float = 15):
     return lambda row: row[name] <= seconds
 
 
-def check_place(rows, is_switch=is_half_width, seconds: float = 15, against=lambda row: True, spot=None) -> dict:
-    """Check 1. `against` limits the comparison passes, `spot` is what must be within NEAR yards."""
+def check_place(rows, is_switch=is_half_width, seconds: float = 15, against=lambda row: True, group=same_place) -> dict:
+    """Check 1. `against` limits the comparison passes, `group` is what they must share with the switch."""
     kept = [row for row in arrivals(rows) if is_switch(row) or against(row)]
-    left, right, alone = pairs(kept, is_switch, same_place, spot or (lambda row: (row["end_x"], 0)))
+    left, right, alone = pairs(kept, is_switch, group, lambda row: (row["end_x"], 0))
     found = {name: difference(kept, left, right, within(name, seconds)) for name in ("box", "shot")}
     return {**found, "alone": alone}
 
@@ -144,16 +148,16 @@ def check_split(rows, groups: dict, against=lambda row: True) -> dict:
     return found
 
 
-def check_halves(rows) -> dict:
-    """Is the gap past halfway larger than the gap in a team's own half?"""
+def check_contrast(rows, belongs) -> dict:
+    """Is the gap larger for the switches that belong than for the others?"""
     kept = arrivals(rows)
     left, right, _ = pairs(kept, is_half_width, same_place, lambda row: (row["end_x"], 0))
-    past = np.array([kept[number]["end_x"] >= 60 for number in left])
-    there, matches, _ = rates(kept, left[past], right[past], within("box"))
-    here, _, _ = rates(kept, left[~past], right[~past], within("box"))
+    inside = np.array([belongs(kept[number]) for number in left])
+    these, matches, _ = rates(kept, left[inside], right[inside], within("box"))
+    others, _, _ = rates(kept, left[~inside], right[~inside], within("box"))
 
     def larger(which) -> float:
-        (a, b), (c, d) = there(which), here(which)
+        (a, b), (c, d) = these(which), others(which)
         return (a - b) - (c - d)
 
     low, high = leave_one_out(larger, matches)
