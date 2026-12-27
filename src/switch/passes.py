@@ -1,6 +1,6 @@
 """Open play passes, and what happened in the seconds after each one."""
 
-from math import inf
+from math import hypot, inf
 
 from .source import read, team_name
 
@@ -9,6 +9,10 @@ HALF_WIDTH = WIDTH / 2
 SET_PIECES = {"Corner", "Free Kick", "Throw-in", "Goal Kick", "Kick Off"}
 WINDOWS = (10, 15, 20)
 SHOOT_OUT = 5
+
+
+def length(row: dict) -> float:
+    return hypot(row["end_x"] - row["x"], row["end_y"] - row["y"])
 
 
 def in_box(spot) -> bool:
@@ -83,24 +87,22 @@ def of_match(match: dict) -> list[dict]:
         (x, y), (end_x, end_y) = event["location"][:2], played["end_location"][:2]
         lead = 2 * goals.get(team, 0) - sum(goals.values())
         arrives = now + (event.get("duration") or 0)
+        after = first_after(events, index, arrives)
+        completed = "outcome" not in played
+        if completed and in_box((end_x, end_y)):
+            after["box"] = 0.0  # the pass itself put the ball there
         rows.append(
             {
                 "match": match["id"],
                 "tournament": match["tournament"],
                 "id": event["id"],
-                "index": index,
-                "period": event["period"],
-                "minute": event["minute"],
-                "second": event["second"],
                 "team": team,
-                "passer": event["player"]["name"],
-                "receiver": played.get("recipient", {}).get("name"),
                 "x": x,
                 "y": y,
                 "end_x": end_x,
                 "end_y": end_y,
                 "flight": event.get("duration") or 0,
-                "completed": "outcome" not in played,
+                "completed": completed,
                 "switch": abs(end_y - y) >= HALF_WIDTH,
                 "tagged": played.get("switch", False),
                 "sections": abs(section(end_y) - section(y)),
@@ -108,7 +110,7 @@ def of_match(match: dict) -> list[dict]:
                 "score": (lead > 0) - (lead < 0),
                 "kind": kind_of_possession(event),
                 "age": now - began[event["period"], event["possession"]],
-                **first_after(events, index, arrives),
+                **after,
             }
         )
     return rows

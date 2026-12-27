@@ -7,11 +7,12 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
-<body data-commit="4b73468fc5b0f1950f9f66fada70ad3a4f9327cb">
+<body>
 <main>
 <h1>When does switching the play pay off?</h1>
 
-<p class="lead">Past the halfway line. In 126 matches at the 2023 Women’s World Cup and the last two Euros, a switch that reached the wing was followed by the ball in the box within 15 seconds 19% of the time. For the same team’s other passes to the same area it was 12%.</p>
+<p class="lead">Past the halfway line. There, a switch from one side to the other was followed by the ball in the box within 15 seconds 27% of the time, against 18% for the same team’s usual passes to that area. Against its other long passes, over the whole pitch, the gap was smaller, 19% to 15%, and could be zero.</p>
+<p>That is from 1,750 switches in 126 matches at the 2023 Women’s World Cup and the last two Euros.</p>
 
 <div class="pair">
 <figure><img src="final-pass.svg" width="620" height="410" alt="Abelleira, right of centre just inside England’s half, passes diagonally to the left wing. Seven England players are near the ball or in the middle."><figcaption>World Cup final 2023, 28:22. Teresa Abelleira switches the play to Spain’s left. The ball travels 37 metres sideways.</figcaption></figure>
@@ -19,49 +20,78 @@
 </div>
 <p class="quiet">Filled circles are Spain, attacking to the right. Open squares are England. Grey is out of the camera’s view, and players there are not in the data.</p>
 
-<h2>It depends on where the ball arrives</h2>
-<table>
-<thead><tr><th scope="col">The ball reaches the wing in</th><th scope="col" class="number">After a switch</th><th scope="col" class="number">Other passes</th><th scope="col" class="number">Difference, points</th><th scope="col" class="number">Switches</th></tr></thead>
+<h2>Better than what?</h2>
+<p>How often the ball was in the box within 15 seconds, after a switch and after the same team’s other passes. The first two rows are for passes that reached the wing.</p>
+<table class="numbers">
+<thead><tr><th scope="col">Compared with</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Difference<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
 <tbody>
-<tr><th scope="row">its own half</th><td class="number">5%</td><td class="number">4%</td><td class="number">+1.4 (−1.0 to +4.1)</td><td class="number">293</td></tr>
-<tr><th scope="row">the first 20 yards past halfway</th><td class="number">14%</td><td class="number">8%</td><td class="number">+6.5 (+0.6 to +12.5)</td><td class="number">176</td></tr>
-<tr><th scope="row">the final third</th><td class="number">35%</td><td class="number">24%</td><td class="number">+11.7 (+4.6 to +18.3)</td><td class="number">286</td></tr>
+<tr><th scope="row">Usual passes to the same area</th><td>19%</td><td>12%</td><td>+6.5<span>+3.2 to +9.5</span></td><td>755</td></tr>
+<tr><th scope="row">Passes of 25 yards or more to the same area *</th><td>19%</td><td>15%</td><td>+4.0<span>−0.6 to +6.8</span></td><td>620</td></tr>
+<tr><th scope="row">All attempts: usual passes from the same spot</th><td>16%</td><td>12%</td><td>+4.3<span>+2.3 to +5.9</span></td><td>1,693</td></tr>
+<tr><th scope="row">All attempts: passes of 25 yards or more from the same spot *</th><td>16%</td><td>14%</td><td>+1.6<span>−1.2 to +3.6</span></td><td>1,464</td></tr>
 </tbody>
 </table>
-<p>The percentages say how often the ball was in the box within 15 seconds. In brackets is the 95% interval, from resampling whole matches. In a team’s own half the gap could be zero. The three intervals overlap, so this shows a gap past halfway, and it does not prove that each zone differs from the next.</p>
-<p>These zones were chosen after a first look at the data. Other splits were tried too: whether the passer was pressed, how old the attack was, how long the ball was in the air, and whether it went forward. Their intervals all overlap.</p>
+<p class="quiet">* Added after a reviewer pointed out that the usual pass to the wing is short. The other rows were fixed before the results were known.</p>
+<p>A switch clearly beats the usual pass. It does not clearly beat another long one. It does arrive more often: 70% of switches were completed, against 62% of other long passes from the same spots.</p>
+<p>Shots tell less. Completed switches were followed by a shot 11% of the time and usual passes 8%, a difference of +3.3 points (+0.7 to +5.9). When failed passes count too, it is +0.8 (−0.9 to +2.3), and against other long passes −1.7 (−4.1 to 0.0), so fewer shots if anything. The opponent reached the box in the next 15 seconds about 1% of the time, after a switch or not.</p>
 
-<h2>Nearly a third never arrive</h2>
-<p>Of 1,750 switches, 1,185 were completed. Counting the failures, 14% of all attempts were followed by the ball in the box, against 10% for the same team’s other passes from the same spot. The difference is +3.6 points (+1.8 to +5.5).</p>
-<p>For shots the picture is weaker. Completed switches were followed by more of them (11% against 8%). Once failures count, the difference is +0.8 points, and the interval includes zero (−0.9 to +2.3).</p>
+<h2>Where the ball arrives</h2>
+<table class="numbers">
+<thead><tr><th scope="col">Area</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Difference<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
+<tbody>
+<tr><th scope="row">Own half</th><td>5%</td><td>4%</td><td>+1.4<span>−1.0 to +4.1</span></td><td>293</td></tr>
+<tr><th scope="row">First 20 yards past halfway</th><td>14%</td><td>8%</td><td>+6.5<span>+0.6 to +12.5</span></td><td>176</td></tr>
+<tr><th scope="row">Final third</th><td>35%</td><td>24%</td><td>+11.7<span>+4.6 to +18.3</span></td><td>286</td></tr>
+</tbody>
+</table>
+<p>These are against usual passes to the same area. In a team’s own half the gap could be zero. The intervals overlap, so the table shows a gap past halfway, and it does not prove that the final third differs from the zone before it. The zones were chosen after a first look at the data.</p>
+<p>We also split the switches by pressure on the passer, age of the attack, time in the air and yards gained. Within each split the intervals overlap.</p>
 
-<h2>Look at a team</h2>
+<h2 id="teams">Look at a team</h2>
 <p><label for="team">Team, with its number of switches</label><br>
 <select id="team" disabled><option value="">Choose a team</option></select></p>
 <noscript><p>This part needs JavaScript.</p></noscript>
 <div id="browse" hidden>
 <p id="summary"></p>
-<p id="status" class="quiet" role="status"></p>
+<p id="status" class="quiet" role="status" tabindex="-1"></p>
 <div id="map"></div>
-<p class="quiet">Attacking to the right, or up on a phone. <span class="key box"></span>followed by the ball in the box <span class="key none"></span>completed, not in the box <span class="key failed"></span>not completed</p>
+<p class="quiet">Where each switch ended. <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><circle class="box" cx="1.5" cy="1.5" r="1.2"/></svg> the ball was in the box within 15 seconds, <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><circle class="none" cx="1.5" cy="1.5" r="1"/></svg> it was not, <svg class="key" viewBox="0 0 3 3" aria-hidden="true"><path class="failed" d="M.7 .7l1.6 1.6m0 -1.6l-1.6 1.6"/></svg> the switch failed. The team attacks <span id="way">to the right</span>.</p>
 <div id="moment"></div>
 <div id="list"></div>
 </div>
 
 <h2>How it was done</h2>
-<p>A switch is an open play pass that travels at least 40 yards sideways, half the width of the pitch. This is also StatsBomb’s own tag. A wing is the outer fifth of the width.</p>
-<p>Each switch is compared with the same team’s other passes that reach a wing within five yards as far up the pitch, with the same score state, the same kind of attack and an attack of similar age. 29 switches had no such pass and are left out. The rules, and what would have ended the claim, were <a href="https://github.com/denizdurbin/switch/blob/main/RULES.md">written down</a> before the checks were run.</p>
-<p>The result keeps its sign in all 7 variations: a definition based on sections of the pitch, windows of 10 and 20 seconds, each tournament left out, and the four teams with most switches left out.</p>
+<p>A switch is an open play pass that travels at least 40 yards sideways, half the width of the pitch. This is also StatsBomb’s own tag. A wing is the outer fifth of the width. The ball is in the box when a completed pass or a carry ends there, in the same possession.</p>
+<p>Each switch that reached the wing is compared with the same team’s other passes that reached a wing within five yards as far up the pitch, with the same score state, the same kind of attack and an attack of similar age. 29 switches had no such pass and are left out. The intervals come from resampling whole matches. The <a href="https://github.com/denizdurbin/switch-of-play/blob/main/RULES.md">rules</a>, and what would have ended the claim, were written before the checks were run.</p>
+<details>
+<summary>The first row again, in other ways</summary>
+<table class="numbers">
+<thead><tr><th scope="col">Variation</th><th scope="col">Switch</th><th scope="col">Other</th><th scope="col">Difference<span>95% interval</span></th><th scope="col">Switches</th></tr></thead>
+<tbody>
+<tr><th scope="row">Against passes of 20 yards or longer</th><td>18%</td><td>14%</td><td>+4.8<span>+0.8 to +7.5</span></td><td>673</td></tr>
+<tr><th scope="row">Against passes of 25 yards or longer</th><td>19%</td><td>15%</td><td>+4.0<span>−0.6 to +6.8</span></td><td>620</td></tr>
+<tr><th scope="row">Against passes of 30 yards or longer</th><td>19%</td><td>15%</td><td>+3.6<span>−0.9 to +7.0</span></td><td>563</td></tr>
+<tr><th scope="row">Against passes of 40 yards or longer</th><td>20%</td><td>17%</td><td>+2.4<span>−4.9 to +8.1</span></td><td>366</td></tr>
+<tr><th scope="row">A switch crosses 3 of 5 sections</th><td>20%</td><td>13%</td><td>+7.1<span>+4.0 to +9.7</span></td><td>812</td></tr>
+<tr><th scope="row">Within 10 seconds</th><td>15%</td><td>9%</td><td>+5.7<span>+2.7 to +9.0</span></td><td>755</td></tr>
+<tr><th scope="row">Within 20 seconds</th><td>20%</td><td>15%</td><td>+5.8<span>+2.5 to +8.9</span></td><td>755</td></tr>
+<tr><th scope="row">Without England, France, Netherlands, Spain</th><td>15%</td><td>11%</td><td>+4.4<span>+0.5 to +7.7</span></td><td>425</td></tr>
+<tr><th scope="row">Without Euro 2022</th><td>18%</td><td>12%</td><td>+5.8<span>+1.7 to +9.2</span></td><td>551</td></tr>
+<tr><th scope="row">Without Euro 2025</th><td>16%</td><td>10%</td><td>+5.9<span>+2.2 to +9.3</span></td><td>558</td></tr>
+<tr><th scope="row">Without World Cup 2023</th><td>22%</td><td>15%</td><td>+7.5<span>+3.1 to +11.8</span></td><td>384</td></tr>
+</tbody>
+</table>
+</details>
 
 <h2>What this cannot say</h2>
 <ul>
-<li>That the switch caused it. Players switch when they see the far side open. A stretched defence may explain both the pass and what followed, and the camera rarely shows the far side at that moment.</li>
+<li>That the switch caused it. Players switch when they see the far side open. An open defence may explain both the pass and what followed. The data holds only the players on camera, so we could not compare how open the far side was.</li>
 <li>Anything about club football. These are national teams at three tournaments.</li>
 <li>Which team is best at it. Most teams have too few switches to compare.</li>
 </ul>
 
 <footer>
 <p><a href="https://statsbomb.com"><img class="logo" src="statsbomb.png" alt="StatsBomb"></a></p>
-<p>Data: StatsBomb. Your browser loads it from <a href="https://github.com/statsbomb/open-data">their open data</a>, and this site stores none of the positions. By Deniz Durbin. <a href="https://github.com/denizdurbin/switch">Code, rules and design decisions</a>.</p>
+<p>Data: StatsBomb. Your browser loads it from <a href="https://github.com/statsbomb/open-data">their open data</a>, and this site stores none of the positions. By Deniz Durbin. <a href="https://github.com/denizdurbin/switch-of-play">Code, rules and design decisions</a>.</p>
 </footer>
 </main>

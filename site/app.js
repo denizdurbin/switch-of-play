@@ -1,25 +1,28 @@
-import { arrow, moment, pitch, place } from './pitch.js'
+import { arrow, mark, moment, pitch, place } from './pitch.js'
 
-const RAW = `https://raw.githubusercontent.com/statsbomb/open-data/${document.body.dataset.commit}/data/`
-const AT_ONCE = 4
+const AT_ONCE = 2
+const PATIENCE = 60000
 const FOLLOWED = { box: 'into the box', none: 'not into the box', failed: 'not completed' }
 
 const $ = (id) => document.getElementById(id)
 const [picker, status, map, view, list] = ['team', 'status', 'map', 'moment', 'list'].map($)
 const narrow = matchMedia('(max-width: 640px)')
 
-let matches, switches, loading
-let team = '', chosen = '', found = new Map() // event id -> what the lists and drawings need
+let source, matches, teams
+let team = '', chosen = '', loading = new AbortController()
+let found = new Map() // event id -> what the list and the drawings need from StatsBomb
+
+const pause = (time) => new Promise((done) => setTimeout(done, time))
 
 async function read(path, signal) {
   for (let attempt = 0; ; attempt++) {
     try {
-      const limit = AbortSignal.any([signal, AbortSignal.timeout(20000)])
-      const reply = await fetch(RAW + path, { signal: limit })
+      const reply = await fetch(source + path, { signal: AbortSignal.any([signal, AbortSignal.timeout(PATIENCE)]) })
       if (!reply.ok) throw new Error(`${reply.status} for ${path}`)
       return await reply.json()
     } catch (error) {
       if (signal.aborted || attempt === 1) throw error
+      await pause(1000)
     }
   }
 }
@@ -31,74 +34,71 @@ function element(tag, text = '', attributes = {}) {
 }
 
 const day = (date) => new Date(`${date}T12:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-const title = (m) => `${m.home} ${m.score.join('–')} ${m.away}`
+const title = ({ home, score, away }) => `${home} ${score.join('–')} ${away}`
 const count = (number, noun) => `${number} ${noun}${number === 1 ? '' : 'es'}`
-const all = (name = team) => Object.values(switches[name]).flat()
+const all = (name = team) => Object.values(teams[name]).flat()
+const address = (id) => `?${new URLSearchParams(id ? { team, switch: id } : { team })}`
 
 function describe() {
   const every = all()
   const arrived = every.filter(([, followed]) => followed !== 'failed')
   const box = arrived.filter(([, followed]) => followed === 'box').length
-  const games = Object.keys(switches[team]).length
-  let text = `${count(every.length, 'switch')} in ${count(games, 'match')}. ${arrived.length} arrived, and ${box} of those were followed by the ball in the box.`
-  if (every.length < 30) text += ' Too few to read a pattern into.'
-  $('summary').textContent = text
+  const few = every.length < 30 ? ' Too few to read a pattern into.' : ''
+  $('summary').textContent = `${count(every.length, 'switch')} in ${count(Object.keys(teams[team]).length, 'match')}. ` +
+    `${arrived.length} arrived. After ${box} of those the ball was in the box within 15 seconds.${few}`
 }
 
 function drawMap() {
-  const to = place(narrow.matches)
-  const order = { failed: 0, none: 1, box: 2 }
-  const drawn = all()
-    .filter(([id]) => found.has(id))
-    .sort((a, b) => order[a[1]] - order[b[1]])
-    .map(([id, followed]) => arrow(found.get(id).from, found.get(id).until, `switch ${followed}${id === chosen ? ' chosen' : ''}`, to, id))
-  map.innerHTML = pitch(drawn.join(''), { upright: narrow.matches, label: `Every switch by ${team}, attacking ${narrow.matches ? 'up' : 'to the right'}` })
-}
-
-function link(id) {
-  return `?${new URLSearchParams(id ? { team, switch: id } : { team })}`
-}
-
-function fill(match) {
-  const rows = switches[team][match].map(([id, followed, shot]) => {
-    const row = element('tr')
-    const event = found.get(id)
-    if (!event) return row.append(element('td', 'Not found in StatsBomb’s file', { colSpan: 4 })), row
-    const open = element('a', event.clock, { href: link(id) })
-    open.dataset.id = id
-    if (id === chosen) open.setAttribute('aria-current', 'true')
-    const after = FOLLOWED[followed] + (shot ? ', shot' : '')
-    for (const cell of [open, event.passer, event.receiver ?? '', after]) row.append(element('td', cell))
-    return row
-  })
-  const table = element('table')
-  const head = element('tr')
-  for (const label of ['Time', 'From', 'To', 'Next 15 seconds']) head.append(element('th', label, { scope: 'col' }))
-  table.append(element('thead', head), element('tbody'))
-  table.tBodies[0].append(...rows)
-  const section = $(`match-${match}`)
-  section.querySelector('table, p')?.remove()
-  if (rows.length) section.append(table)
+  const upright = narrow.matches
+  const to = place(upright)
+  const drawn = all().filter(([id]) => found.has(id))
+  drawn.sort(([, a], [, b]) => (a === 'box') - (b === 'box'))
+  const marks = drawn.map(([id, followed]) => mark(found.get(id).until, followed, to, id))
+  const open = drawn.find(([id]) => id === chosen)
+  if (open) marks.push(arrow(found.get(chosen).from, found.get(chosen).until, open[1] === 'box' ? 'way box' : 'way', to))
+  const way = upright ? 'up' : 'to the right'
+  $('way').textContent = way
+  map.innerHTML = pitch(marks.join(''), { upright, label: `Where the switches by ${team} ended, attacking ${way}. The list below has them all.` })
 }
 
 function outline() {
   list.replaceChildren(
-    ...Object.entries(switches[team]).map(([id, events]) => {
+    ...Object.entries(teams[team]).map(([id, events]) => {
       const box = events.filter(([, followed]) => followed === 'box').length
       const section = element('details', '', { id: `match-${id}` })
-      const { stage, tournament, date } = matches[id]
-      section.append(element('summary', `${title(matches[id])}: ${count(events.length, 'switch')}, ${box} into the box`))
-      section.append(element('p', events.length ? 'Loading' : 'None in open play', {}))
-      section.title = `${tournament}, ${stage}, ${day(date)}`
+      section.append(
+        element('summary', `${title(matches[id])}: ${count(events.length, 'switch')}, ${box} into the box`),
+        element('p', `${matches[id].tournament}, ${matches[id].stage}, ${day(matches[id].date)}.`),
+        element('div', events.length ? 'Loading' : 'No switches in open play.'),
+      )
       return section
     }),
   )
 }
 
+function fill(match) {
+  const table = element('table')
+  const head = element('tr')
+  for (const label of ['Time', 'From', 'To', 'Next 15 seconds']) head.append(element('th', label, { scope: 'col' }))
+  table.append(element('thead', head), element('tbody'))
+  for (const [id, followed, shot] of teams[team][match]) {
+    const event = found.get(id)
+    const row = element('tr')
+    if (event) {
+      const open = element('a', event.clock, { href: address(id) })
+      open.dataset.id = id
+      for (const cell of [open, event.passer, event.receiver ?? '', FOLLOWED[followed] + (shot ? ', shot' : '')]) row.append(element('td', cell))
+    } else row.append(element('td', 'Not found in StatsBomb’s file', { colSpan: 4 }))
+    table.tBodies[0].append(row)
+  }
+  $(`match-${match}`).querySelector('div').replaceChildren(table)
+}
+
 async function loadMatch(match, signal) {
-  const wanted = new Set(switches[team][match].map(([id]) => id))
+  const wanted = new Set(teams[team][match].map(([id]) => id))
   if (!wanted.size) return
   const [events, lineups] = await Promise.all([read(`events/${match}.json`, signal), read(`lineups/${match}.json`, signal)])
+  if (signal.aborted) return
   const names = new Map(lineups.flatMap((side) => side.lineup.map((p) => [p.player_id, p.player_nickname ?? p.player_name])))
   const receipts = new Map()
   for (const event of events) {
@@ -117,133 +117,151 @@ async function loadMatch(match, signal) {
       receipt: receipts.get(event.id),
     })
   }
+  fill(match)
 }
 
-async function loadTeam() {
-  loading?.abort()
+async function load(waiting) {
+  loading.abort()
   loading = new AbortController()
   const { signal } = loading
-  found = new Map()
-  view.replaceChildren()
-  describe()
-  outline()
-  drawMap()
-  const waiting = Object.keys(switches[team])
-  const total = waiting.length
-  const missing = []
-  let done = 0
+  const total = Object.keys(teams[team]).length
+  const failed = []
+  let left = waiting.length
   const report = () => {
     if (signal.aborted) return
-    status.textContent = done < total ? `${done} of ${total} matches loaded from StatsBomb.` : ''
-    if (done < total || !missing.length) return
-    const lost = missing.map((id) => title(matches[id])).join(', ')
-    status.textContent = `This map is incomplete. ${missing.length} of ${total} matches did not load: ${lost}. `
-    const again = element('button', 'Try again', { type: 'button', onclick: loadTeam })
-    status.append(again)
+    const lost = failed.length ? ` Not loaded: ${failed.map((id) => title(matches[id])).join(', ')}. ` : ''
+    const loaded = `${total - left - failed.length} of ${total} matches loaded from StatsBomb.`
+    status.replaceChildren(left ? loaded + lost : lost && `This map is incomplete. ${loaded}${lost}`)
+    if (!left && lost) {
+      const again = () => (status.focus(), load(failed))
+      status.append(element('button', 'Try again', { type: 'button', onclick: again }))
+    }
   }
-  report()
   const work = async () => {
     for (let match; (match = waiting.shift()); ) {
       try {
         await loadMatch(match, signal)
-        if (signal.aborted) return
-        fill(match)
-        drawMap()
-        if (found.has(chosen) && found.get(chosen).match === match) show()
       } catch {
-        if (signal.aborted) return
-        missing.push(match)
-        $(`match-${match}`).querySelector('p').textContent = 'Did not load'
+        if (!signal.aborted) {
+          failed.push(match)
+          $(`match-${match}`).querySelector('div').replaceChildren('Not loaded.')
+        }
       }
-      done++
+      if (signal.aborted) return
+      left--
       report()
+      drawMap()
+      if (chosen && match === home(chosen)) show()
     }
   }
+  report()
   await Promise.all(Array.from({ length: AT_ONCE }, work))
 }
 
-async function show() {
+const home = (id) => Object.keys(teams[team]).find((match) => teams[team][match].some(([other]) => other === id))
+
+function say(text) {
+  view.replaceChildren(text && element('p', text))
+}
+
+async function show(moveThere = false) {
+  for (const open of list.querySelectorAll('a')) {
+    if (open.dataset.id === chosen) open.setAttribute('aria-current', 'true')
+    else open.removeAttribute('aria-current')
+  }
+  if (!chosen) return say('')
+  const match = home(chosen)
+  if (!match) return say(`This link points to a switch that is not one of ${team}’s.`)
   const event = found.get(chosen)
+  if (!event) return say(status.querySelector('button') ? 'The match with this switch did not load.' : 'Loading this switch.')
+
   const { signal } = loading
   const id = chosen
-  $(`match-${event.match}`).open = true
-  const m = matches[event.match]
   const [, followed, shot] = all().find(([other]) => other === id)
+  const opponent = matches[match].home === team ? matches[match].away : matches[match].home
   const heading = element('h3', `${event.passer}${event.receiver ? ` to ${event.receiver}` : ''}, ${event.clock}`, { tabIndex: -1 })
-  const facts = element('p', `${title(m)}, ${day(m.date)}. The next 15 seconds: ${FOLLOWED[followed]}${shot ? ', with a shot' : ''}.`)
-  const pictures = element('div', 'Loading the players’ positions, about 1 MB', { className: 'pair' })
-  view.replaceChildren(heading, facts, pictures)
-  heading.focus({ preventScroll: true })
-  view.scrollIntoView({ block: 'nearest' })
-  try {
-    const frames = new Map((await read(`three-sixty/${event.match}.json`, signal)).map((frame) => [frame.event_uuid, frame]))
-    if (id !== chosen) return
-    const upright = narrow.matches
-    const opponent = m.home === team ? m.away : m.home
-    const made = [
-      [frames.get(id), { from: event.from, until: event.until, who: event.passer }, 'The pass'],
-      [frames.get(event.receipt), { who: event.receiver ?? '' }, `The arrival, ${event.seconds.toFixed(1)} seconds later`],
-    ].filter(([frame]) => frame)
-    if (!made.length) return pictures.replaceChildren('StatsBomb has no player positions for this moment.')
-    pictures.replaceChildren(
-      ...made.map(([frame, options, caption]) => {
-        const figure = element('figure')
-        figure.innerHTML = moment(frame, { ...options, upright, label: `${caption}: players on camera` })
-        figure.append(element('figcaption', caption))
-        return figure
-      }),
-    )
-    facts.append(` Filled circles are ${team}, open squares ${opponent}. Grey is out of the camera’s view.`)
-  } catch {
-    if (!signal.aborted && id === chosen) pictures.replaceChildren('The players’ positions did not load.')
+  const facts = element('p', `${title(matches[match])}, ${day(matches[match].date)}. In the next 15 seconds: ${FOLLOWED[followed]}${shot ? ', with a shot' : ''}.`)
+  const back = element('a', 'Back to its place in the list', { href: `#match-${match}` })
+  back.onclick = (click) => {
+    click.preventDefault()
+    list.querySelector(`a[data-id="${id}"]`).focus()
   }
+  const pictures = element('div', 'Loading the players’ positions, about 1 MB.', { className: 'pair' })
+  view.replaceChildren(heading, facts, pictures, element('p', back))
+  $(`match-${match}`).open = true
+  if (moveThere) {
+    heading.focus({ preventScroll: true })
+    view.scrollIntoView({ block: 'nearest' })
+  }
+
+  let frames
+  try {
+    frames = new Map((await read(`three-sixty/${match}.json`, signal)).map((frame) => [frame.event_uuid, frame]))
+  } catch {
+    if (signal.aborted || id !== chosen) return
+    const again = element('button', 'Try again', { type: 'button', onclick: () => show() })
+    return pictures.replaceChildren('The players’ positions did not load. ', again)
+  }
+  if (id !== chosen) return
+  const after = `${event.seconds.toFixed(1)} seconds later`
+  const ended = followed === 'failed' ? `Where it ended, ${after}` : `The arrival, ${after}`
+  const drawings = [
+    ['The pass', frames.get(id), { from: event.from, until: event.until, box: followed === 'box', who: event.passer }],
+    [ended, frames.get(event.receipt), { who: event.receiver }],
+  ]
+  pictures.replaceChildren(
+    ...drawings.map(([caption, frame, options]) => {
+      const figure = element('figure')
+      if (frame) figure.innerHTML = moment(frame, { ...options, upright: narrow.matches, label: `${caption}: the players on camera` })
+      figure.append(element('figcaption', frame ? caption : `${caption}. StatsBomb has no player positions for this.`))
+      return figure
+    }),
+  )
+  facts.append(` Filled circles are ${team}, open squares ${opponent}. Grey is out of the camera’s view.`)
 }
 
-function choose(id) {
-  chosen = id
-  drawMap()
-  for (const open of list.querySelectorAll('a')) open.toggleAttribute('aria-current', open.dataset.id === id)
-  if (found.has(id)) show()
-  else view.replaceChildren()
-}
-
-function follow() {
+function follow(moveThere = false) {
   const asked = new URLSearchParams(location.search)
-  const next = switches[asked.get('team')] ? asked.get('team') : ''
+  const next = Object.hasOwn(teams, asked.get('team') ?? '') ? asked.get('team') : ''
+  chosen = asked.get('switch') ?? ''
   const moved = next !== team
   team = picker.value = next
   $('browse').hidden = !team
-  if (!team) return
+  if (!team) return loading.abort()
   if (moved) {
-    chosen = asked.get('switch') ?? ''
-    loadTeam()
-  } else choose(asked.get('switch') ?? '')
-}
-
-function go(id) {
-  history.pushState(null, '', link(id))
-  follow()
-}
-
-picker.addEventListener('change', () => {
-  history.pushState(null, '', picker.value ? `?${new URLSearchParams({ team: picker.value })}` : location.pathname)
-  follow()
-})
-document.addEventListener('click', (event) => {
-  const open = event.target.closest('a[data-id]')
-  if (open && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
-    event.preventDefault()
-    go(open.dataset.id)
+    found = new Map()
+    describe()
+    outline()
+    load(Object.keys(teams[team]))
   }
-  const line = event.target.closest('#map path[data-id]')
-  if (line) go(line.dataset.id)
-})
-addEventListener('popstate', follow)
-narrow.addEventListener('change', () => team && (drawMap(), found.has(chosen) && show()))
-
-;[matches, switches] = await Promise.all(['matches', 'switches'].map(async (name) => (await fetch(`data/${name}.json`)).json()))
-for (const name of Object.keys(switches)) {
-  picker.append(element('option', `${name} (${all(name).length})`, { value: name }))
+  drawMap()
+  show(moveThere)
 }
-picker.disabled = false
-follow()
+
+function go(where) {
+  if (where !== location.search) history.pushState(null, '', where || location.pathname)
+  follow(true)
+}
+
+picker.addEventListener('change', () => go(picker.value && `?${new URLSearchParams({ team: picker.value })}`))
+document.addEventListener('click', (event) => {
+  const open = event.target.closest('#list a[data-id], .mark')
+  if (!open || event.metaKey || event.ctrlKey || event.shiftKey) return
+  event.preventDefault()
+  go(address(open.dataset.id))
+})
+addEventListener('popstate', () => follow())
+narrow.addEventListener('change', () => team && follow())
+
+try {
+  const [games, ours] = await Promise.all(['matches', 'switches'].map(async (name) => (await fetch(`data/${name}.json`)).json()))
+  matches = games
+  teams = ours.teams
+  source = `https://raw.githubusercontent.com/statsbomb/open-data/${ours.commit}/data/`
+  for (const name of Object.keys(teams)) picker.append(element('option', `${name} (${all(name).length})`, { value: name }))
+  picker.disabled = false
+  follow()
+  if (team && !location.hash) $('teams').scrollIntoView() // a shared link is about the team or the moment
+} catch {
+  picker.after(element('p', 'The list of switches did not load. Reload the page to try again.'))
+}

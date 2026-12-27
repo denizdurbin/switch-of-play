@@ -14,25 +14,27 @@ from . import compare, passes, source
 
 ROOT = Path(__file__).parents[2]
 SITE = ROOT / "site" / "data"
-ZONES = {"its own half": (0, 60), "the first 20 yards past halfway": (60, 80), "the final third": (80, 121)}
-
-
-def by_zone(rows: list[dict]) -> dict:
-    kept = compare.arrivals(rows)
-    left, right, _ = compare.pairs(kept, compare.is_half_width, compare.same_place, lambda row: (row["end_x"], 0))
-    ends = np.array([row["end_x"] for row in kept])[left]
-    return {
-        name: {
-            outcome: compare.difference(kept, left[inside], right[inside], compare.within(outcome))
-            for outcome in ("box", "shot")
-        }
-        for name, (low, high) in ZONES.items()
-        for inside in [(ends >= low) & (ends < high)]
-    }
+ZONES = {
+    "Own half": lambda row: row["end_x"] < 60,
+    "First 20 yards past halfway": lambda row: 60 <= row["end_x"] < 80,
+    "Final third": lambda row: row["end_x"] >= 80,
+}
+SPLITS = {
+    "Past halfway": lambda row: row["end_x"] >= 60,
+    "Passer under pressure": lambda row: row["pressed"],
+    "Passer not under pressure": lambda row: not row["pressed"],
+    "Attack under 5 seconds old": lambda row: row["age"] < 5,
+    "Attack 5 to 15 seconds old": lambda row: 5 <= row["age"] <= 15,
+    "Attack over 15 seconds old": lambda row: row["age"] > 15,
+    "10 or more yards forward": lambda row: row["end_x"] - row["x"] >= 10,
+    "Less than 10 yards forward": lambda row: row["end_x"] - row["x"] < 10,
+    "Under 2.4 seconds in the air": lambda row: row["flight"] < 2.4,
+    "2.4 seconds or more in the air": lambda row: row["flight"] >= 2.4,
+}
 
 
 def switches(rows: list[dict]) -> dict:
-    """Per team, per match: event id, clock, whether it arrived, and what followed within 15 seconds."""
+    """Per team, per match: event id, what followed within 15 seconds, and whether there was a shot."""
     teams = {}
     for row in rows:
         teams.setdefault(row["team"], {})
@@ -46,37 +48,51 @@ def switches(rows: list[dict]) -> dict:
 def rounded(value):
     if isinstance(value, dict):
         return {key: rounded(item) for key, item in value.items()}
-    return round(float(value), 4) if isinstance(value, (float, np.floating)) else value
+    return round(float(value), 6) if isinstance(value, (float, np.floating)) else value
 
 
-def write(name: str, value) -> None:
+def write(name: str, value, indent: int | None = None) -> None:
     SITE.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(rounded(value) if isinstance(value, dict) else value, ensure_ascii=False, separators=(",", ":"))
+    text = json.dumps(value, ensure_ascii=False, indent=indent, separators=(",", ": " if indent else ":"))
     (SITE / name).write_text(text + "\n", encoding="utf-8")
 
 
 def points(value: float) -> str:
     """0.0648 as "+6.5", with a real minus sign."""
-    return f"{100 * value:+.1f}".replace("-", "\u2212")
+    text = f"{100 * value:+.1f}".replace("-", "\u2212")
+    return "0.0" if text[1:] == "0.0" else text
 
 
 def shown(value, how: str) -> str:
     if how == "%":
         return f"{100 * value:.0f}%"
-    if how == ".1%":
-        return f"{100 * value:.1f}%"
     return points(value) if how == "+" else f"{value:,}" if isinstance(value, int) else str(value)
 
 
+def line(name: str, found: dict) -> str:
+    """A table row: both rates, the gap with its interval, and how many switches."""
+    interval = f'<span>{points(found["low"])} to {points(found["high"])}</span>'
+    cells = [shown(found["switch"], "%"), shown(found["other"], "%"), points(found["gap"]) + interval, f'{found["n"]:,}']
+    return f'<tr><th scope="row">{name}</th>{"".join(f"<td>{cell}</td>" for cell in cells)}</tr>'
+
+
 def page(findings: dict) -> str:
-    """page/index.html with every {name:how} replaced from the findings, so that no number is typed by hand."""
-    rows = [
-        f'<tr><th scope="row">{name}</th><td class="number">{shown(zone["box"]["switch"], "%")}</td>'
-        f'<td class="number">{shown(zone["box"]["other"], "%")}</td><td class="number">{points(zone["box"]["gap"])} '
-        f'({points(zone["box"]["low"])} to {points(zone["box"]["high"])})</td><td class="number">{zone["box"]["n"]}</td></tr>'
-        for name, zone in findings["zones"].items()
-    ]
-    known = {**findings, "zone_rows": "\n".join(rows), "runs": len(findings["stability"])}
+    """page/index.html with every {name:how} replaced from the findings, so that no result is typed by hand."""
+    comparisons = {
+        "Usual passes to the same area": findings["place"]["box"],
+        "Passes of 25 yards or more to the same area *": findings["long"]["25 yards or longer"]["box"],
+        "All attempts: usual passes from the same spot": findings["attempts"]["box"],
+        "All attempts: passes of 25 yards or more from the same spot *": findings["attempts_long"]["box"],
+    }
+    variations = {**{f"Against passes of {name}": run for name, run in findings["long"].items()}, **findings["stability"]}
+    known = {
+        **findings,
+        "comparison_rows": "\n".join(line(*item) for item in comparisons.items()),
+        "zone_rows": "\n".join(line(name, zone["box"]) for name, zone in findings["zones"].items()),
+        "variation_rows": "\n".join(line(name, run["box"]) for name, run in variations.items()),
+        "past": findings["splits"]["Past halfway"],
+        "long25": findings["long"]["25 yards or longer"],
+    }
 
     def look_up(match: re.Match) -> str:
         value = known
@@ -84,29 +100,31 @@ def page(findings: dict) -> str:
             value = value[step]
         return shown(value, match[2] or "")
 
-    return re.sub(r"\{([a-z_.]+)(?::([^}]+))?\}", look_up, (ROOT / "page" / "index.html").read_text(encoding="utf-8"))
+    return re.sub(r"\{([a-z_0-9.]+)(?::([^}]+))?\}", look_up, (ROOT / "page" / "index.html").read_text(encoding="utf-8"))
 
 
 def main() -> None:
+    matches = source.matches()
     rows = [row for match in source.each_match(passes.of_match) for row in match]
     tried = [row for row in rows if row["switch"]]
-    findings = rounded(
-        {
-            "commit": source.COMMIT,
-            "matches": len(source.matches()),
-            "passes": len(rows),
-            "switches": len(tried),
-            "completed": sum(row["completed"] for row in tried),
-            "place": compare.check_place(rows),
-            "attempts": compare.check_attempts(rows),
-            "stability": compare.check_stability(rows),
-            "zones": by_zone(rows),
-        }
-    )
-    write("findings.json", findings)
+    assert all(row["switch"] == row["tagged"] for row in rows), "the page says our definition is StatsBomb's tag"
+    findings = {
+        "matches": len(matches),
+        "passes": len(rows),
+        "switches": len(tried),
+        "completed": sum(row["completed"] for row in tried),
+        "place": compare.check_place(rows),
+        "attempts": compare.check_attempts(rows),
+        "stability": compare.check_stability(rows),
+        "long": compare.check_long(rows),
+        "attempts_long": compare.check_attempts(rows, compare.is_long),
+        "zones": compare.check_split(rows, ZONES),
+        "splits": compare.check_split(rows, SPLITS),
+    }
+    write("findings.json", rounded(findings), indent=1)
+    write("matches.json", {match.pop("id"): match for match in matches})
+    write("switches.json", {"commit": source.COMMIT, "teams": switches(rows)})
     (ROOT / "site" / "index.html").write_text(page(findings), encoding="utf-8")
-    write("matches.json", {match.pop("id"): match for match in source.matches()})
-    write("switches.json", switches(rows))
     print(f"{len(rows)} passes, {len(tried)} switches")
 
 

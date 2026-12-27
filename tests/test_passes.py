@@ -72,3 +72,15 @@ def test_a_switch_is_compared_with_the_same_team_near_the_same_place():
 def test_a_switch_with_nothing_to_compare_is_counted():
     rows = [row(1, True, True), row(1, True, True, team="B"), row(1, False, False)]
     assert compare.check_place(rows)["alone"] == 1
+
+
+def test_a_pass_that_ends_in_the_box_counts_at_once():
+    assert passes.in_box((102, 18)) and not passes.in_box((101.9, 40)) and not passes.in_box((110, 63))
+
+
+def test_the_long_pass_check_leaves_out_short_passes():
+    rows = [
+        row(1, True, True, x=60, y=70), row(1, False, True, x=88, y=6), row(1, False, False, x=60, y=5),
+    ]
+    assert compare.check_place(rows)["box"]["other"] == 0.5
+    assert compare.check_place(rows, against=compare.is_long)["box"]["other"] == 0

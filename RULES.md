@@ -40,3 +40,13 @@ Check 1 again with: the sections definition (crossing 3 or more of 5), windows o
 - "Was followed by", never "leads to" or "creates".
 - No ranking of teams. No percentage for a team with fewer than 30 switches.
 - What did not matter is published too.
+
+## Added after the first review, 27 December 2026
+
+These were not planned. A reviewer asked for them after the results above were known.
+
+- **Correction.** A pass that itself ended in the box did not count as "into the box", because the count began with the next event. It now does, for switches and comparison passes alike. Check 1 does not change, since a wing is never in the box. In check 2 the difference goes from +3.7 to +4.3 points.
+- **Against other long passes.** Comparison passes in check 1 are mostly short, with a median of 15 yards. So check 1 and check 2 are repeated against passes of at least 25 yards. Cut-offs of 20, 30 and 40 yards are shown too.
+- **Where the ball arrives.** The three zones, and the other splits in `findings.json`, were also chosen after a first look.
+
+Check 1 stays the main result, because it was fixed in advance. The page shows the long pass check next to it and says it was added later.

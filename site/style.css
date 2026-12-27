@@ -6,10 +6,12 @@ p, ul, h1, h2, h3, table, details { max-width: 40rem }
 h1 { margin: 0 0 1rem; font-size: 1.9rem; line-height: 1.2 }
 h2 { margin: 3.5rem 0 .75rem; font-size: 1.25rem }
 h3 { margin: 2rem 0 .25rem; font-size: 1rem }
+figcaption { margin-top: .4rem }
+footer { margin-top: 3.5rem }
+#moment { scroll-margin-top: 1rem }
 p, ul { margin: 0 0 1rem }
 a { color: inherit }
-a:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--switch); outline-offset: 2px }
-h3:focus { outline: 0 }
+:focus-visible { outline: 2px solid var(--switch); outline-offset: 2px }
 .lead { font-size: 1.2rem }
 .quiet, figcaption, footer { color: var(--quiet); font-size: .9rem }
 
@@ -17,7 +19,10 @@ table { width: 100%; margin: 0 0 1rem; border-collapse: collapse; font-size: .95
 th, td { padding: .35rem .75rem .35rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
 thead th { font-weight: 400; color: var(--quiet) }
 tbody th { font-weight: 400 }
-.number { text-align: right }
+th span { display: block }
+.numbers :is(th, td):not(:first-child) { text-align: right; white-space: nowrap }
+.numbers :is(th, td):last-child { padding-right: 0 }
+td span { display: block; color: var(--quiet); font-size: .85em }
 
 select, button { padding: .3rem .5rem; border: 1px solid var(--ink); background: #fff; color: inherit; font: inherit }
 summary { padding: .35rem 0; border-bottom: 1px solid var(--line); cursor: pointer }
@@ -31,17 +36,17 @@ svg, .pair img { display: block; width: 100%; height: auto }
 .marking { fill: none; stroke: #a9a9a9; stroke-width: .25 }
 .unseen { fill: #ececec }
 .seen { fill: #fff }
-.switch { fill: none; stroke-width: .3 }
-.box { stroke: var(--switch); stroke-width: .5 }
-.none { stroke: #8a8a8a }
-.failed { stroke: #b5b5b5; stroke-dasharray: .8 .8 }
-.chosen { stroke: var(--ink); stroke-width: 1 }
-#map .switch { cursor: pointer }
+.way { fill: none; stroke: var(--ink); stroke-width: .5 }
+.way.box { stroke: var(--switch) }
+circle.box { fill: var(--switch); stroke: #fff; stroke-width: .25 }
+circle.none { fill: #fff; stroke: #767676; stroke-width: .35 }
+path.failed { fill: none; stroke: #767676; stroke-width: .3 }
+.hit { fill: transparent }
+.mark { cursor: pointer }
 .ours { fill: var(--ink); stroke: #fff; stroke-width: .3 }
 .theirs { fill: #fff; stroke: var(--ink); stroke-width: .4 }
 svg text { fill: var(--ink); stroke: #fff; stroke-width: .9; paint-order: stroke; font: 3.2px "Helvetica Neue", Helvetica, Arial, sans-serif }
-.key { display: inline-block; width: 1.6em; margin-right: .3em; border-top: 2px solid; vertical-align: .3em }
-.key.box { border-color: var(--switch) } .key.none { border-color: #8a8a8a } .key.failed { border-top-style: dashed; border-color: #b5b5b5 }
+.key { display: inline-block; width: .9em; height: .9em; vertical-align: -.1em }
 
 @media (max-width: 640px) {
   body { padding-top: 1.5rem }

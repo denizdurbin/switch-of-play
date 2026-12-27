@@ -3,7 +3,9 @@
 #### Introduction
 A switch of play moves the ball to the far side before the defence can follow. Coaches ask for it, but it is a long pass that often fails. This looks at 1,750 switches in 126 matches from the 2023 Women's World Cup and the 2022 and 2025 Women's Euros. A switch is an open play pass that travels at least half the width of the pitch.
 
-When a completed switch reached the wing, the ball was in the box within 15 seconds 19% of the time, against 12% for the same team's other passes to the same area. The gap is clear past the halfway line and could be zero in a team's own half. Nearly a third of switches fail, but the difference holds when those are counted. For shots it then disappears. The comparison cannot show that the switch is the cause.
+The measure is how often the ball was in the opponent's box within 15 seconds. For switches that reached the wing past the halfway line it was 27%, against 18% for the same team's usual passes to the same area. In a team's own half the gap could be zero.
+
+The usual pass to the wing is short, so switches were also compared with the team's other long passes. Over the whole pitch that gap was smaller, 19% to 15%, and could be zero. Switches were completed more often than other long passes, 70% to 62%, but were not followed by more shots. None of this shows that the switch is the cause.
 
 #### Use cases
 - **Preparing for an opponent:** see every switch by a team on one pitch, from where to where, and what followed.

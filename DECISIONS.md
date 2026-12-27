@@ -20,3 +20,17 @@ Newest last. "Council" means independent AI reviewers with different roles, alwa
 | 14 | The headline is the question | 3 of 3 | "Switch the play once you are past halfway": an order the data cannot give |
 | 15 | Black, grey and one blue. System sans, white page | own call, from the research in CLAUDE.md | Cream and serif: now a tell of generated pages too |
 | 16 | Every number on the page is filled in by the build | own call | Typing them: they drift from the data |
+
+## Round 1, after three critics (statistics, design, robustness)
+
+| # | Decision | Vote | Rejected, and why |
+|---|---|---|---|
+| 17 | The first paragraph gives the finding and its limit together: clear against usual passes past halfway, not clear against other long passes | 3 of 3 | Leading with the doubt: buries the fixed result. Leading with the good news only: hides what would change a reader's mind |
+| 18 | The comparison table comes before the zones | 2 of 3 | Zones first, since the headline asks "when": the reader first asks "better than what?" |
+| 19 | The comparison fixed in advance stays the main one. The long pass check stands next to it, marked as added later, with all four cut-offs in the folded table | 3 of 3 | Making the stricter check the main result: still a change of goal after seeing the data |
+| 20 | The map shows where switches ended, as dots, circles and crosses. The arrow appears for the chosen one | design critic, own call | An arrow for every switch: Spain's 197 crossed in the middle and hid the point, which is about arrival |
+| 21 | A pass that ends in the box counts as in the box | statistics critic | The old count began with the next event, so 37 switches into the box were labelled "not in the box" |
+| 22 | A failed switch says "where it ended", never "arrival", and has no blue | robustness critic | Drawing it like the others |
+| 23 | Two matches load at a time, with 60 seconds each | robustness critic | Four at a time with 20 seconds: on a slow phone nothing loaded |
+| 24 | The page says the usual pass is short, and gives the completion rate of other long passes | council condition | Leaving it to RULES.md |
+| 25 | "The camera rarely shows the far side" is cut | statistics critic | It was true in the first look, but no code in the repository shows it |

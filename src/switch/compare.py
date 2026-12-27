@@ -4,7 +4,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from .passes import in_box, on_wing
+from .passes import in_box, length, on_wing
 
 NEAR = 5  # yards
 RESAMPLES = 1000
@@ -95,14 +95,42 @@ def within(name: str, seconds: float = 15):
     return lambda row: row[name] <= seconds
 
 
-def check_place(rows, is_switch=is_half_width, seconds: float = 15) -> dict:
-    kept = arrivals(rows)
-    left, right, alone = pairs(kept, is_switch, same_place, lambda row: (row["end_x"], 0))
+def check_place(rows, is_switch=is_half_width, seconds: float = 15, against=lambda row: True, spot=None) -> dict:
+    """Check 1. `against` limits the comparison passes, `spot` is what must be within NEAR yards."""
+    kept = [row for row in arrivals(rows) if is_switch(row) or against(row)]
+    left, right, alone = pairs(kept, is_switch, same_place, spot or (lambda row: (row["end_x"], 0)))
     found = {name: difference(kept, left, right, within(name, seconds)) for name in ("box", "shot")}
     return {**found, "alone": alone}
 
 
-def check_attempts(rows) -> dict:
+def is_long(row: dict, yards: float = 25) -> bool:
+    return length(row) >= yards
+
+
+def check_long(rows) -> dict[str, dict]:
+    """Added after a review, see RULES.md. Is it the switch, or any long pass?"""
+    return {
+        f"{yards} yards or longer": check_place(rows, against=lambda row, yards=yards: is_long(row, yards))
+        for yards in (20, 25, 30, 40)
+    }
+
+
+def check_split(rows, groups: dict) -> dict:
+    """Check 1 for part of the switches at a time. Each group is a test on the switch."""
+    kept = arrivals(rows)
+    left, right, _ = pairs(kept, is_half_width, same_place, lambda row: (row["end_x"], 0))
+    found = {}
+    for name, belongs in groups.items():
+        inside = np.array([belongs(kept[number]) for number in left])
+        found[name] = {
+            outcome: difference(kept, left[inside], right[inside], within(outcome)) for outcome in ("box", "shot")
+        }
+    return found
+
+
+def check_attempts(rows, against=lambda row: True) -> dict:
+    """Check 2."""
+    rows = [row for row in rows if is_half_width(row) or against(row)]
     left, right, alone = pairs(rows, is_half_width, same_start, lambda row: (row["x"], mirrored(row["y"])))
     names = ("box", "shot", "their_box", "their_shot")
     found = {name: difference(rows, left, right, within(name)) for name in names}
@@ -113,14 +141,15 @@ def check_attempts(rows) -> dict:
 
 
 def check_stability(rows) -> dict[str, dict]:
+    """Check 3."""
     count = defaultdict(int)
     for row in rows:
         count[row["team"]] += row["switch"]
     busiest = set(sorted(count, key=count.get)[-4:])
     runs = {
-        "Sections definition": check_place(rows, crosses_sections),
-        "10 seconds": check_place(rows, seconds=10),
-        "20 seconds": check_place(rows, seconds=20),
+        "A switch crosses 3 of 5 sections": check_place(rows, crosses_sections),
+        "Within 10 seconds": check_place(rows, seconds=10),
+        "Within 20 seconds": check_place(rows, seconds=20),
         f"Without {', '.join(sorted(busiest))}": check_place([r for r in rows if r["team"] not in busiest]),
     }
     for tournament in sorted({row["tournament"] for row in rows}):

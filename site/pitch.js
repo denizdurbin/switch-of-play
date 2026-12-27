@@ -33,12 +33,21 @@ export function pitch(inside, { upright = false, label = '', seen = null } = {})
     `${unseen}<path class="marking" d="${markings.map((line) => path(line, to)).join('')}"/>${inside}</svg>`
 }
 
-export function arrow(from, until, name, to, id = '') {
+export function arrow(from, until, name, to) {
   const [[x1, y1], [x2, y2]] = [to(from), to(until)]
   const angle = Math.atan2(y2 - y1, x2 - x1)
   const barb = (turn) => [x2 - 2.2 * Math.cos(angle + turn), y2 - 2.2 * Math.sin(angle + turn)].map(round).join(' ')
   const d = `M${round(x1)} ${round(y1)}L${round(x2)} ${round(y2)}M${barb(0.45)}L${round(x2)} ${round(y2)}L${barb(-0.45)}`
-  return `<path class="${name}"${id && ` data-id="${id}"`} d="${d}"/>`
+  return `<path class="${name}" d="${d}"/>`
+}
+
+// Where a switch ended, with a larger clear circle around it to click on
+export function mark(spot, followed, to, id) {
+  const [x, y] = to(spot).map(round)
+  const sign = followed === 'failed'
+    ? `<path class="failed" d="M${round(x - 0.8)} ${round(y - 0.8)}l1.6 1.6m0 -1.6l-1.6 1.6"/>`
+    : `<circle class="${followed}" cx="${x}" cy="${y}" r="${followed === 'box' ? 1.2 : 1}"/>`
+  return `<g class="mark" data-id="${id}">${sign}<circle class="hit" cx="${x}" cy="${y}" r="2.2"/></g>`
 }
 
 // A name goes on the side of its player where it covers the fewest others.
@@ -46,7 +55,7 @@ function name(player, text, others, to, upright) {
   const [x, y] = to(player)
   const [wide, tall] = upright ? [80, 120] : [120, 80]
   const length = text.length * 1.75
-  const sides = [[2.6, 1, 0, 'start'], [-2.6, 1, -length, 'end'], [0, -2.8, -length / 2, 'middle'], [0, 5, -length / 2, 'middle']]
+  const sides = [[2.6, 1, 0, 'start'], [3, 4.4, 0, 'start'], [-2.6, 1, -length, 'end'], [0, -2.8, -length / 2, 'middle'], [0, 5, -length / 2, 'middle']]
   const covered = ([dx, dy, left]) => {
     const [x1, y2] = [x + dx + left, y + dy]
     const off = x1 < 0 || x1 + length > wide || y2 < 3 || y2 > tall
@@ -57,7 +66,7 @@ function name(player, text, others, to, upright) {
 }
 
 // frame: StatsBomb's visible_area and freeze_frame for one event
-export function moment(frame, { from, until, who, upright, label }) {
+export function moment(frame, { from, until, who, box, upright, label }) {
   const to = place(upright)
   const seen = []
   for (let i = 0; i < frame.visible_area.length; i += 2) {
@@ -68,7 +77,7 @@ export function moment(frame, { from, until, who, upright, label }) {
     if (teammate) return `<circle class="ours" cx="${x}" cy="${y}" r="${actor ? 1.7 : 1.25}"/>`
     return `<rect class="theirs" x="${round(x - 1.15)}" y="${round(y - 1.15)}" width="2.3" height="2.3"/>`
   })
-  const pass = from && until ? arrow(from, until, 'switch box', to) : ''
+  const pass = from && until ? arrow(from, until, box ? 'way box' : 'way', to) : ''
   const actor = frame.freeze_frame.find((player) => player.actor)
   const others = frame.freeze_frame.filter((player) => player !== actor).map((player) => to(player.location))
   const named = actor && who ? name(actor.location, who, others, to, upright) : ''
